@@ -1,0 +1,2587 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/docassemble-block.schema.json",
+  "title": "docassemble interview block",
+  "description": "One YAML document (block) in a docassemble interview file.",
+  "type": "object",
+  "minProperties": 1,
+  "properties": {
+    "question": {
+      "description": "The main text of the question posed to the user.",
+      "$ref": "#/$defs/markdownText"
+    },
+    "subquestion": {
+      "description": "Explanatory text shown below the question.",
+      "$ref": "#/$defs/markdownText"
+    },
+    "pre": {
+      "description": "Text shown above the question.",
+      "$ref": "#/$defs/screenPartText"
+    },
+    "post": {
+      "description": "Text shown after the question area.",
+      "$ref": "#/$defs/screenPartText"
+    },
+    "under": {
+      "description": "Text shown under the buttons.",
+      "$ref": "#/$defs/screenPartText"
+    },
+    "right": {
+      "description": "Text shown to the right of the question (below it on small screens).",
+      "$ref": "#/$defs/screenPartText"
+    },
+    "submit": {
+      "description": "Text replacing the standard button area.",
+      "$ref": "#/$defs/screenPartText"
+    },
+    "help": {
+      "description": "Contents of the Help tab for this question.",
+      "$ref": "#/$defs/helpSpec"
+    },
+    "audio": {
+      "description": "Audio file(s) played with the question.",
+      "$ref": "#/$defs/filePathList"
+    },
+    "video": {
+      "description": "Video file(s) or YouTube/Vimeo references shown with the question.",
+      "$ref": "#/$defs/filePathList"
+    },
+    "decoration": {
+      "description": "Icon shown next to the question text.",
+      "$ref": "#/$defs/iconName"
+    },
+    "yesno": {
+      "description": "Variable set to True/False by Yes/No buttons.",
+      "$ref": "#/$defs/variableName"
+    },
+    "noyes": {
+      "description": "Variable set to False/True by Yes/No buttons (inverted).",
+      "$ref": "#/$defs/variableName"
+    },
+    "yesnomaybe": {
+      "description": "Variable set by Yes/No/Don't know buttons.",
+      "$ref": "#/$defs/variableName"
+    },
+    "noyesmaybe": {
+      "description": "Variable set by Yes/No/Don't know buttons (inverted).",
+      "$ref": "#/$defs/variableName"
+    },
+    "field": {
+      "description": "Variable set by this question. Used alone for a continue screen, or together with `choices`/`buttons`/`dropdown`/`combobox` for multiple choice.",
+      "$ref": "#/$defs/variableName"
+    },
+    "fields": {
+      "description": "List of labeled inputs shown on the screen.",
+      "$ref": "#/$defs/fieldsSpec"
+    },
+    "buttons": {
+      "description": "Multiple-choice options presented as buttons (used with `field` or `event`).",
+      "$ref": "#/$defs/questionChoices"
+    },
+    "choices": {
+      "description": "Multiple-choice options presented as radio buttons (used with `field`).",
+      "$ref": "#/$defs/questionChoices"
+    },
+    "dropdown": {
+      "description": "Multiple-choice options presented as a dropdown (used with `field`).",
+      "$ref": "#/$defs/questionChoices"
+    },
+    "combobox": {
+      "description": "Multiple-choice options presented as a combobox (used with `field`).",
+      "$ref": "#/$defs/questionChoices"
+    },
+    "signature": {
+      "description": "Variable that stores the user's signature as an image.",
+      "$ref": "#/$defs/variableName"
+    },
+    "continue button field": {
+      "description": "Variable set to True when the user presses Continue.",
+      "$ref": "#/$defs/variableName"
+    },
+    "review": {
+      "description": "Items shown on an answer-review screen.",
+      "$ref": "#/$defs/reviewSpec"
+    },
+    "event": {
+      "description": "Variable/event name this screen handles (e.g. an ending screen or an action target). The screen is shown when interview logic seeks this name.",
+      "$ref": "#/$defs/variableNameList"
+    },
+    "datatype": {
+      "description": "Datatype applied when using `field` without `fields` (e.g. with `min`/`max`).",
+      "$ref": "#/$defs/datatype"
+    },
+    "validation code": {
+      "description": "Python code that validates the whole screen's input (raise a validation error to reject).",
+      "$ref": "#/$defs/pythonCode"
+    },
+    "allow emailing": {
+      "description": "Whether the attachment screen offers emailing the documents.",
+      "$ref": "#/$defs/booleanOrExpression"
+    },
+    "allow downloading": {
+      "description": "Whether the attachment screen offers a Download All button.",
+      "$ref": "#/$defs/booleanOrExpression"
+    },
+    "always include editable files": {
+      "description": "Include editable formats in the \"Download All\" zip.",
+      "$ref": "#/$defs/booleanOrExpression"
+    },
+    "zip filename": {
+      "description": "Name of the zip file offered on attachment screens.",
+      "$ref": "#/$defs/makoText"
+    },
+    "include attachment notice": {
+      "description": "Show the standard notice above attachments.",
+      "$ref": "#/$defs/booleanOrExpression"
+    },
+    "describe file types": {
+      "description": "Describe file formats on the attachment screen.",
+      "$ref": "#/$defs/booleanOrExpression"
+    },
+    "manual attachment list": {
+      "description": "Suppress the automatic attachment list on the screen.",
+      "$ref": "#/$defs/booleanOrExpression"
+    },
+    "attachment": {
+      "description": "Document(s) assembled and offered on this screen.",
+      "$ref": "#/$defs/attachmentsSpec"
+    },
+    "attachments": {
+      "description": "Document(s) assembled and offered on this screen.",
+      "$ref": "#/$defs/attachmentsSpec"
+    },
+    "attachment code": {
+      "description": "Python expression producing the list of attachments.",
+      "$ref": "#/$defs/pythonExpression"
+    },
+    "code": {
+      "description": "Python code that computes variables when they are needed.",
+      "$ref": "#/$defs/pythonCode"
+    },
+    "mandatory": {
+      "description": "Marks the block as mandatory: it runs/displays when reached in file order. True/False or a Python expression.",
+      "$ref": "#/$defs/booleanOrExpression"
+    },
+    "initial": {
+      "description": "Run this code block every time the screen loads.",
+      "$ref": "#/$defs/booleanOrExpression"
+    },
+    "reconsider": {
+      "description": "On a code block: True to re-run rather than use cached values. On a question: list of variables to recompute when the question is shown.",
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/variableNameList"
+        }
+      ]
+    },
+    "need": {
+      "description": "Variables that must be defined before this block runs.",
+      "$ref": "#/$defs/variableNameList"
+    },
+    "depends on": {
+      "description": "Variables whose change invalidates this block's result.",
+      "$ref": "#/$defs/variableNameList"
+    },
+    "undefine": {
+      "description": "Variables to undefine when this question is shown.",
+      "$ref": "#/$defs/variableNameList"
+    },
+    "sets": {
+      "description": "Variable(s) this block should be understood to define.",
+      "$ref": "#/$defs/variableNameList"
+    },
+    "only sets": {
+      "description": "Like `sets`, but also disables automatic variable scanning.",
+      "$ref": "#/$defs/variableNameList"
+    },
+    "scan for variables": {
+      "description": "Set False to stop docassemble from auto-detecting which variables the block sets.",
+      "type": "boolean"
+    },
+    "allowed to set": {
+      "description": "Variables this question is allowed to set (when restrict input variables is enabled).",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/variableNameList"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "metadata": {
+      "description": "Information about the interview (title, authors, UI configuration).",
+      "$ref": "#/$defs/metadataBlock"
+    },
+    "objects": {
+      "description": "Object variables to instantiate (list of `variable: ClassName`).",
+      "$ref": "#/$defs/objectsSpec"
+    },
+    "objects from file": {
+      "description": "Objects imported from a YAML/JSON data file (list of `variable: filename`).",
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "include": {
+      "description": "Other interview YAML files whose blocks are incorporated.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/filePath"
+      }
+    },
+    "imports": {
+      "description": "Python modules imported with `import` into the interview namespace.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/moduleName"
+      }
+    },
+    "modules": {
+      "description": "Python modules imported with `from … import *`.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/moduleName"
+      }
+    },
+    "features": {
+      "description": "Interview-wide feature toggles (progress bar, navigation, CSS/JS, …).",
+      "$ref": "#/$defs/featuresBlock"
+    },
+    "sections": {
+      "description": "Sections used by the navigation bar.",
+      "$ref": "#/$defs/sectionsSpec"
+    },
+    "interview help": {
+      "description": "Help content added to every screen's Help tab.",
+      "$ref": "#/$defs/interviewHelpBlock"
+    },
+    "def": {
+      "description": "Name of a Mako `<%def>` collection defined by this block (used with `mako`).",
+      "$ref": "#/$defs/identifier"
+    },
+    "mako": {
+      "description": "Mako `<%def>` source made available to templates (used with `def`). The value is Mako template source code.",
+      "$ref": "#/$defs/makoText"
+    },
+    "default screen parts": {
+      "description": "Default content for screen regions across the interview.",
+      "$ref": "#/$defs/defaultScreenParts"
+    },
+    "default validation messages": {
+      "description": "Interview-wide overrides for input validation error messages.",
+      "type": "object"
+    },
+    "default language": {
+      "description": "Language assumed for subsequent blocks in this file (or `null` to reset).",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/languageCode"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "translations": {
+      "description": "Translation files providing translated interview text.",
+      "$ref": "#/$defs/translationsSpec"
+    },
+    "machine learning storage": {
+      "description": "File that stores machine-learning training data for this interview.",
+      "$ref": "#/$defs/filePath"
+    },
+    "image sets": {
+      "description": "Named sets of decoration icons with attribution.",
+      "$ref": "#/$defs/imageSets"
+    },
+    "images": {
+      "description": "Decoration icons (name → file), without attribution.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/filePath"
+      }
+    },
+    "terms": {
+      "description": "Vocabulary terms shown as tooltips when marked with curly braces.",
+      "$ref": "#/$defs/termsSpec"
+    },
+    "auto terms": {
+      "description": "Vocabulary terms highlighted automatically wherever they appear.",
+      "$ref": "#/$defs/termsSpec"
+    },
+    "order": {
+      "description": "Precedence order of blocks (list of block `id`s).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/identifier"
+      }
+    },
+    "default role": {
+      "description": "Default user role(s) for multi-user interviews (used with `code`).",
+      "$ref": "#/$defs/stringOrStringList"
+    },
+    "role": {
+      "description": "Role(s) allowed to see this question in a multi-user interview.",
+      "$ref": "#/$defs/stringOrStringList"
+    },
+    "on change": {
+      "description": "Code to run when specific variables change (variable → code).",
+      "$ref": "#/$defs/onChangeSpec"
+    },
+    "reset": {
+      "description": "Variables undefined at every screen load.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/variableName"
+      }
+    },
+    "template": {
+      "description": "Variable name holding a reusable text template (used with `subject`/`content`/`content file`).",
+      "$ref": "#/$defs/variableName"
+    },
+    "subject": {
+      "description": "Subject line of a template.",
+      "$ref": "#/$defs/markdownText"
+    },
+    "content": {
+      "description": "Body of a template (Markdown/Mako).",
+      "$ref": "#/$defs/markdownText"
+    },
+    "content file": {
+      "description": "File containing the template body.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/filePathList"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "table": {
+      "description": "Variable name holding a table rendering of a list/dict (used with `rows`/`columns`).",
+      "$ref": "#/$defs/variableName"
+    },
+    "rows": {
+      "description": "Python expression for the DAList/DADict the table iterates over.",
+      "$ref": "#/$defs/pythonExpression"
+    },
+    "columns": {
+      "description": "Table columns (list of `Header: expression`).",
+      "$ref": "#/$defs/tableColumns"
+    },
+    "allow reordering": {
+      "description": "Let the user reorder table rows.",
+      "$ref": "#/$defs/booleanOrExpression"
+    },
+    "edit": {
+      "description": "Fields editable from the table, or False to disable editing.",
+      "type": [
+        "array",
+        "boolean"
+      ]
+    },
+    "delete buttons": {
+      "description": "Show delete buttons in the table's edit column.",
+      "type": "boolean"
+    },
+    "confirm": {
+      "description": "Ask for confirmation before deleting a row.",
+      "type": "boolean"
+    },
+    "read only": {
+      "description": "Whether rows can be edited/deleted: a boolean, or the name of a row-item attribute that decides it.",
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/variableName"
+        }
+      ]
+    },
+    "require gathered": {
+      "description": "Set False to show the table even while the list is still being gathered.",
+      "type": "boolean"
+    },
+    "show incomplete": {
+      "description": "Show rows whose items are incomplete.",
+      "type": "boolean"
+    },
+    "not available label": {
+      "description": "Text used for cells whose value is not available.",
+      "$ref": "#/$defs/makoText"
+    },
+    "show if empty": {
+      "description": "Whether to show the table when it has no rows (boolean), or Markdown + Mako text to show instead.",
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/markdownText"
+        }
+      ]
+    },
+    "sort key": {
+      "description": "Function used to sort the rows.",
+      "$ref": "#/$defs/pythonExpression"
+    },
+    "sort reverse": {
+      "description": "Sort rows in descending order.",
+      "type": "boolean"
+    },
+    "filter": {
+      "description": "Expression selecting which rows appear.",
+      "$ref": "#/$defs/pythonExpression"
+    },
+    "variable name": {
+      "description": "Variable that a `data`/`data from code`/`objects from file` block defines.",
+      "$ref": "#/$defs/variableName"
+    },
+    "data": {
+      "description": "Static data stored in the variable named by `variable name`."
+    },
+    "data from code": {
+      "description": "Like `data`, but every leaf value is a Python expression."
+    },
+    "use objects": {
+      "description": "Convert lists/dicts into DALists/DADicts (true/false), or the keyword `objects` for full object conversion.",
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "const": "objects"
+        }
+      ]
+    },
+    "gathered": {
+      "description": "Whether lists/dicts created by this block are marked as gathered.",
+      "type": "boolean"
+    },
+    "id": {
+      "description": "Unique identifier for the block (used by `order`, `supersedes`, analytics, and error messages).",
+      "$ref": "#/$defs/identifier"
+    },
+    "ga id": {
+      "description": "Google Analytics identifier for this question.",
+      "$ref": "#/$defs/identifier"
+    },
+    "segment id": {
+      "description": "Segment identifier for this question.",
+      "$ref": "#/$defs/identifier"
+    },
+    "segment": {
+      "description": "Segment integration configuration (`id` and `arguments`).",
+      "type": "object"
+    },
+    "comment": {
+      "description": "Author notes; ignored by docassemble."
+    },
+    "css": {
+      "description": "Raw HTML (e.g. a `<link>`/`<style>`) added to the page head for this question.",
+      "$ref": "#/$defs/htmlText"
+    },
+    "script": {
+      "description": "Raw HTML (e.g. a `<script>`) added at the end of the page for this question.",
+      "$ref": "#/$defs/htmlText"
+    },
+    "js": {
+      "description": "JavaScript executed when the screen loads.",
+      "$ref": "#/$defs/javascriptText"
+    },
+    "css class": {
+      "description": "CSS class applied to the body element of the screen.",
+      "$ref": "#/$defs/cssClasses"
+    },
+    "table css class": {
+      "description": "CSS class applied to Markdown-generated tables on the screen.",
+      "$ref": "#/$defs/cssClasses"
+    },
+    "question metadata": {
+      "description": "Arbitrary metadata about the question, exposed in its JSON representation."
+    },
+    "language": {
+      "description": "Language of this block (two-letter code); the block is used when the interview language matches.",
+      "$ref": "#/$defs/languageCode"
+    },
+    "generic object": {
+      "description": "Class name for a generic question that uses the special variable `x`.",
+      "$ref": "#/$defs/className"
+    },
+    "if": {
+      "description": "Python condition(s) under which this question is applicable.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/pythonExpression"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pythonExpression"
+          }
+        }
+      ]
+    },
+    "supersedes": {
+      "description": "Block id(s) that this block takes precedence over.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        }
+      ]
+    },
+    "section": {
+      "description": "Navigation section this question belongs to (a keyword from the `sections` block).",
+      "$ref": "#/$defs/identifier"
+    },
+    "progress": {
+      "description": "Progress bar percentage when this question is shown (0–100, or None).",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "breadcrumb": {
+      "description": "Text for this screen in breadcrumb navigation.",
+      "$ref": "#/$defs/makoText"
+    },
+    "reload": {
+      "description": "Reload the screen periodically (True, or seconds between reloads).",
+      "type": [
+        "boolean",
+        "integer"
+      ]
+    },
+    "prevent going back": {
+      "description": "Disallow returning to the previous screen.",
+      "$ref": "#/$defs/booleanOrExpression"
+    },
+    "back button": {
+      "description": "Show a back button at the bottom of this screen.",
+      "$ref": "#/$defs/booleanOrExpression"
+    },
+    "back button label": {
+      "description": "Custom text for the bottom back button.",
+      "$ref": "#/$defs/makoText"
+    },
+    "corner back button label": {
+      "description": "Custom text for the upper-left back button.",
+      "$ref": "#/$defs/makoText"
+    },
+    "continue button label": {
+      "description": "Custom text for the Continue button.",
+      "$ref": "#/$defs/makoText"
+    },
+    "continue button color": {
+      "description": "Color of the Continue button.",
+      "$ref": "#/$defs/bootstrapColor"
+    },
+    "hide continue button": {
+      "description": "Hide the Continue button when the expression is true.",
+      "$ref": "#/$defs/booleanOrExpression"
+    },
+    "disable continue button": {
+      "description": "Disable the Continue button when the expression is true.",
+      "$ref": "#/$defs/booleanOrExpression"
+    },
+    "resume button label": {
+      "description": "Custom text for the Resume button.",
+      "$ref": "#/$defs/makoText"
+    },
+    "action buttons": {
+      "description": "Extra buttons that trigger actions or open URLs.",
+      "$ref": "#/$defs/actionButtons"
+    },
+    "response": {
+      "description": "Raw text returned to the browser instead of a screen (for APIs). Mako is executed.",
+      "$ref": "#/$defs/makoText"
+    },
+    "binaryresponse": {
+      "description": "Binary content returned to the browser instead of a screen (usually a Python expression producing bytes).",
+      "$ref": "#/$defs/pythonExpression"
+    },
+    "response filename": {
+      "description": "Filename suggested for a `response` download.",
+      "$ref": "#/$defs/plainText"
+    },
+    "content type": {
+      "description": "MIME type of a `response`.",
+      "$ref": "#/$defs/mimeType"
+    },
+    "redirect url": {
+      "description": "URL the browser is redirected to instead of showing a screen.",
+      "$ref": "#/$defs/urlText"
+    },
+    "null response": {
+      "description": "Return an empty response (used with `event` handlers).",
+      "$ref": "#/$defs/booleanOrExpression"
+    },
+    "all_variables": {
+      "description": "Return all interview variables as JSON (used with `response`-style blocks).",
+      "$ref": "#/$defs/booleanOrExpression"
+    },
+    "include_internal": {
+      "description": "Include internal variables in an `all_variables` response.",
+      "type": "boolean"
+    }
+  },
+  "required": [],
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "required": [
+        "question"
+      ]
+    },
+    {
+      "required": [
+        "code"
+      ]
+    },
+    {
+      "required": [
+        "event"
+      ]
+    },
+    {
+      "required": [
+        "review"
+      ]
+    },
+    {
+      "required": [
+        "signature"
+      ]
+    },
+    {
+      "required": [
+        "fields"
+      ]
+    },
+    {
+      "required": [
+        "yesno"
+      ]
+    },
+    {
+      "required": [
+        "noyes"
+      ]
+    },
+    {
+      "required": [
+        "yesnomaybe"
+      ]
+    },
+    {
+      "required": [
+        "noyesmaybe"
+      ]
+    },
+    {
+      "required": [
+        "field"
+      ]
+    },
+    {
+      "required": [
+        "continue button field"
+      ]
+    },
+    {
+      "required": [
+        "attachment"
+      ]
+    },
+    {
+      "required": [
+        "attachments"
+      ]
+    },
+    {
+      "required": [
+        "metadata"
+      ]
+    },
+    {
+      "required": [
+        "objects"
+      ]
+    },
+    {
+      "required": [
+        "objects from file"
+      ]
+    },
+    {
+      "required": [
+        "include"
+      ]
+    },
+    {
+      "required": [
+        "imports"
+      ]
+    },
+    {
+      "required": [
+        "modules"
+      ]
+    },
+    {
+      "required": [
+        "features"
+      ]
+    },
+    {
+      "required": [
+        "sections"
+      ]
+    },
+    {
+      "required": [
+        "interview help"
+      ]
+    },
+    {
+      "required": [
+        "def"
+      ]
+    },
+    {
+      "required": [
+        "default screen parts"
+      ]
+    },
+    {
+      "required": [
+        "default validation messages"
+      ]
+    },
+    {
+      "required": [
+        "default language"
+      ]
+    },
+    {
+      "required": [
+        "default role"
+      ]
+    },
+    {
+      "required": [
+        "translations"
+      ]
+    },
+    {
+      "required": [
+        "machine learning storage"
+      ]
+    },
+    {
+      "required": [
+        "image sets"
+      ]
+    },
+    {
+      "required": [
+        "images"
+      ]
+    },
+    {
+      "required": [
+        "terms"
+      ]
+    },
+    {
+      "required": [
+        "auto terms"
+      ]
+    },
+    {
+      "required": [
+        "order"
+      ]
+    },
+    {
+      "required": [
+        "on change"
+      ]
+    },
+    {
+      "required": [
+        "reset"
+      ]
+    },
+    {
+      "required": [
+        "template"
+      ]
+    },
+    {
+      "required": [
+        "table"
+      ]
+    },
+    {
+      "required": [
+        "data"
+      ]
+    },
+    {
+      "required": [
+        "data from code"
+      ]
+    },
+    {
+      "required": [
+        "comment"
+      ]
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "template"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "content"
+            ]
+          },
+          {
+            "required": [
+              "content file"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "table"
+        ]
+      },
+      "then": {
+        "required": [
+          "rows",
+          "columns"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "def"
+        ]
+      },
+      "then": {
+        "required": [
+          "mako"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "data"
+        ]
+      },
+      "then": {
+        "required": [
+          "variable name"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "data from code"
+        ]
+      },
+      "then": {
+        "required": [
+          "variable name"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "attachmentSpec": {
+      "title": "Attachment specification",
+      "description": "Describes one document to assemble. Provide document content via exactly one of `content`, `content file`, `docx template file`, or `pdf template file`.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Display name of the document.",
+          "$ref": "#/$defs/makoText"
+        },
+        "filename": {
+          "description": "Base filename (without extension) used for downloads.",
+          "$ref": "#/$defs/makoText"
+        },
+        "description": {
+          "description": "User-facing description shown with the document.",
+          "$ref": "#/$defs/markdownText"
+        },
+        "variable name": {
+          "description": "Variable in which to store the assembled document (a DAFileCollection).",
+          "$ref": "#/$defs/variableName"
+        },
+        "content": {
+          "description": "Content of the document (Markdown + Mako).",
+          "$ref": "#/$defs/markdownText"
+        },
+        "content file": {
+          "description": "Markdown template file(s) to use as content, or a dictionary with `code` (a Python expression producing the file reference).",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/filePathList"
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "docx template file": {
+          "description": "DOCX template (Jinja2 syntax) to fill, or a dictionary with `code` (a Python expression producing the file reference).",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/filePathList"
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "pdf template file": {
+          "description": "Fillable PDF form to fill, or a dictionary with `code` (a Python expression producing the file reference).",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/filePathList"
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "fields": {
+          "description": "For PDF templates — mapping of form field names to values (list of single-entry dicts, or one dict). Values are Mako text.",
+          "type": [
+            "object",
+            "array"
+          ]
+        },
+        "field variables": {
+          "description": "Interview variables passed through to the template by name.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/variableName"
+          }
+        },
+        "raw field variables": {
+          "description": "Variables passed to a DOCX template without conversion to text.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/variableName"
+          }
+        },
+        "field code": {
+          "description": "Python expressions evaluated to supply template values (list of `field name: expression` dicts, or one dict).",
+          "type": [
+            "array",
+            "object"
+          ]
+        },
+        "code": {
+          "description": "Python expression returning a dictionary of field values.",
+          "$ref": "#/$defs/pythonExpression"
+        },
+        "valid formats": {
+          "description": "Output formats offered to the user.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "pdf",
+              "docx",
+              "rtf",
+              "md",
+              "html",
+              "tex",
+              "raw",
+              "rtf to docx",
+              "*"
+            ]
+          }
+        },
+        "pdf/a": {
+          "description": "Produce an archival PDF/A file.",
+          "$ref": "#/$defs/booleanOrExpression"
+        },
+        "tagged pdf": {
+          "description": "Produce a tagged (accessible) PDF.",
+          "$ref": "#/$defs/booleanOrExpression"
+        },
+        "editable": {
+          "description": "Leave PDF form fields editable after filling.",
+          "$ref": "#/$defs/booleanOrExpression"
+        },
+        "pdftk": {
+          "description": "Use pdftk instead of the default library to fill PDF fields.",
+          "type": "boolean"
+        },
+        "rendering font": {
+          "description": "Font file used when flattening text onto a non-editable PDF.",
+          "$ref": "#/$defs/filePath"
+        },
+        "password": {
+          "description": "Password protecting the resulting PDF (literal text).",
+          "$ref": "#/$defs/plainText"
+        },
+        "owner password": {
+          "description": "Owner password for the resulting PDF (literal text).",
+          "$ref": "#/$defs/plainText"
+        },
+        "persistent": {
+          "description": "Keep the assembled file after the session is deleted.",
+          "$ref": "#/$defs/booleanOrExpression"
+        },
+        "private": {
+          "description": "Restrict access to the assembled file.",
+          "$ref": "#/$defs/booleanOrExpression"
+        },
+        "allow privileges": {
+          "description": "Privilege levels allowed to access the assembled file: a list of privilege names, or a Python expression producing one.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/pythonExpression"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/plainText"
+              }
+            }
+          ]
+        },
+        "allow users": {
+          "description": "Users allowed to access the assembled file: a list of user identifiers, or a Python expression producing one.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/pythonExpression"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/plainText"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "metadata": {
+          "description": "Pandoc metadata controlling PDF/RTF appearance (fonts, margins, headers, …).",
+          "type": "object"
+        },
+        "initial yaml": {
+          "description": "YAML file(s) providing default Pandoc metadata.",
+          "$ref": "#/$defs/filePathList"
+        },
+        "additional yaml": {
+          "description": "YAML file(s) providing supplementary Pandoc metadata.",
+          "$ref": "#/$defs/filePathList"
+        },
+        "template file": {
+          "description": "Custom LaTeX template used for PDF conversion.",
+          "$ref": "#/$defs/filePath"
+        },
+        "rtf template file": {
+          "description": "Custom template used for RTF conversion.",
+          "$ref": "#/$defs/filePath"
+        },
+        "docx reference file": {
+          "description": "Reference DOCX supplying styles for DOCX conversion.",
+          "$ref": "#/$defs/filePath"
+        },
+        "hyperlink style": {
+          "description": "Character style applied to hyperlinks in a DOCX template (literal style name).",
+          "$ref": "#/$defs/plainText"
+        },
+        "update references": {
+          "description": "Update tables of contents / cross-references in the DOCX output.",
+          "$ref": "#/$defs/booleanOrExpression"
+        },
+        "skip undefined": {
+          "description": "Leave blanks for undefined variables instead of raising errors.",
+          "$ref": "#/$defs/booleanOrExpression"
+        },
+        "redact": {
+          "description": "Apply redaction to the document (used with the `redact()` function).",
+          "$ref": "#/$defs/booleanOrExpression"
+        },
+        "language": {
+          "description": "Language used when assembling this document.",
+          "$ref": "#/$defs/languageCode"
+        },
+        "decimal places": {
+          "description": "Decimal precision for numeric values passed to the template.",
+          "type": "integer"
+        },
+        "orientation": {
+          "description": "Page orientation for content-based documents (`landscape`).",
+          "$ref": "#/$defs/plainText"
+        },
+        "usedefs": {
+          "description": "Name(s) of Mako `def` blocks made available inside the content.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/identifier"
+              }
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "content"
+          ]
+        },
+        {
+          "required": [
+            "content file"
+          ]
+        },
+        {
+          "required": [
+            "docx template file"
+          ]
+        },
+        {
+          "required": [
+            "pdf template file"
+          ]
+        }
+      ]
+    },
+    "attachmentsSpec": {
+      "title": "Attachments",
+      "description": "One or more documents to assemble: a single attachment specification or a list of them. (To generate the list with Python, use the `attachment code` key instead.)",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/attachmentSpec"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attachmentSpec"
+          }
+        }
+      ]
+    },
+    "markdownText": {
+      "title": "Markdown + Mako text",
+      "x-da-kind": "markdown-mako",
+      "description": "Text shown to the user. Rendered as Markdown, and Mako templating is executed first (`${ variable }`, `% if … / % endif`).",
+      "type": "string"
+    },
+    "makoText": {
+      "title": "Mako-interpolated text",
+      "x-da-kind": "mako-text",
+      "description": "Short inline text (a label, name, or title) in which Mako templating (`${ variable }`) is executed, but which is not a block of Markdown.",
+      "type": "string"
+    },
+    "plainText": {
+      "title": "Plain text",
+      "x-da-kind": "plain-text",
+      "description": "Literal text. No Mako, Python, or Markdown processing occurs.",
+      "type": "string"
+    },
+    "pythonCode": {
+      "title": "Python code",
+      "x-da-kind": "python-code",
+      "description": "One or more lines of Python statements executed in the interview's namespace. Usually written as a YAML literal block scalar (`code: |`).",
+      "type": "string"
+    },
+    "pythonExpression": {
+      "title": "Python expression",
+      "x-da-kind": "python-expression",
+      "description": "A single Python expression evaluated in the interview's namespace.",
+      "type": "string"
+    },
+    "booleanOrExpression": {
+      "title": "Boolean or Python expression",
+      "x-da-kind": "python-expression",
+      "description": "Either a literal true/false, or a string containing a Python expression that is evaluated at runtime to produce the boolean.",
+      "type": [
+        "boolean",
+        "string"
+      ]
+    },
+    "variableName": {
+      "title": "Variable name",
+      "x-da-kind": "variable-name",
+      "description": "The name of an interview variable, e.g. `user.name.first` or `favorite_fruit`. Dots and bracket indices are allowed.",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*([.\\[][^\\n]*)?$"
+    },
+    "variableNameList": {
+      "title": "Variable name or list of variable names",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/variableName"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/variableName"
+          }
+        }
+      ]
+    },
+    "identifier": {
+      "title": "Identifier",
+      "x-da-kind": "identifier",
+      "description": "An internal name (such as a block `id` or analytics id). Plain text; nothing is executed.",
+      "type": "string"
+    },
+    "actionName": {
+      "title": "Action name",
+      "x-da-kind": "action-name",
+      "description": "The name of an action or event to invoke (matched against `event` blocks or url_action targets).",
+      "type": "string"
+    },
+    "moduleName": {
+      "title": "Python module name",
+      "x-da-kind": "module-name",
+      "description": "A Python module name, e.g. `docassemble.base.util` or a relative name like `.custom_functions` for a module in the same package.",
+      "type": "string"
+    },
+    "className": {
+      "title": "Python class name",
+      "x-da-kind": "class-name",
+      "description": "The name of a Python class available in the interview's namespace, e.g. `Individual` or `DAList`.",
+      "type": "string"
+    },
+    "htmlText": {
+      "title": "Raw HTML",
+      "x-da-kind": "html",
+      "description": "Raw HTML inserted into the page. Not escaped; no Mako is executed.",
+      "type": "string"
+    },
+    "javascriptText": {
+      "title": "JavaScript",
+      "x-da-kind": "javascript",
+      "description": "JavaScript source executed in the user's browser.",
+      "type": "string"
+    },
+    "cssClasses": {
+      "title": "CSS class(es)",
+      "x-da-kind": "css-classes",
+      "description": "One or more space-separated CSS class names.",
+      "type": "string"
+    },
+    "urlText": {
+      "title": "URL",
+      "x-da-kind": "url",
+      "description": "A URL. Mako templating (`${ … }`) is executed.",
+      "type": "string"
+    },
+    "iconName": {
+      "title": "Icon name",
+      "x-da-kind": "icon-name",
+      "description": "The name of a decoration image (defined in an `images`/`image sets` block) or a Font Awesome icon name.",
+      "type": "string"
+    },
+    "bootstrapColor": {
+      "title": "Bootstrap color",
+      "x-da-kind": "bootstrap-color",
+      "description": "A Bootstrap color keyword such as `primary`, `secondary`, `success`, `danger`, `warning`, `info`, `light`, `dark`, or `link` (custom themes may define others).",
+      "type": "string"
+    },
+    "mimeType": {
+      "title": "MIME type",
+      "x-da-kind": "mime-type",
+      "description": "A MIME content type, e.g. `application/json`.",
+      "type": "string"
+    },
+    "filePath": {
+      "title": "File reference",
+      "x-da-kind": "file-path",
+      "description": "A file in the current package's `data` folders, or a reference into another package such as `docassemble.demo:data/templates/letter.md`, or a URL.",
+      "type": "string"
+    },
+    "filePathList": {
+      "title": "File reference or list of file references",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/filePath"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/filePath"
+          }
+        }
+      ]
+    },
+    "languageCode": {
+      "title": "Language code",
+      "x-da-kind": "language-code",
+      "description": "A two-character ISO-639-1 language code, e.g. `en`, `es`, `fr`.",
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)?$"
+    },
+    "stringOrStringList": {
+      "title": "Plain text or list of plain text",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/plainText"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plainText"
+          }
+        }
+      ]
+    },
+    "termsSpec": {
+      "title": "Terms definition",
+      "description": "Vocabulary definitions. Either a dictionary mapping each term to its definition, or a list of single-entry dictionaries (optionally with `phrases` and `definition` keys for multi-phrase terms). Definitions are Markdown + Mako.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/markdownText"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "actionButton": {
+      "title": "Action button",
+      "description": "An extra button shown on the screen that runs an action or opens a URL.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "description": "Text of the button.",
+          "$ref": "#/$defs/makoText"
+        },
+        "action": {
+          "description": "Name of the action/event to run, or a URL when used with `new window`.",
+          "$ref": "#/$defs/actionName"
+        },
+        "url": {
+          "description": "URL the button should open (alternative to `action`).",
+          "$ref": "#/$defs/urlText"
+        },
+        "arguments": {
+          "description": "Dictionary of arguments passed to the action.",
+          "type": "object"
+        },
+        "color": {
+          "description": "Color of the button.",
+          "$ref": "#/$defs/bootstrapColor"
+        },
+        "icon": {
+          "description": "Icon shown in the button.",
+          "$ref": "#/$defs/iconName"
+        },
+        "placement": {
+          "description": "Where the button appears on the screen.",
+          "$ref": "#/$defs/plainText"
+        },
+        "new window": {
+          "description": "Whether the target opens in a new browser tab/window (boolean, or a literal window target name).",
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/plainText"
+            }
+          ]
+        },
+        "show if": {
+          "description": "Python expression controlling whether the button is shown.",
+          "$ref": "#/$defs/pythonExpression"
+        },
+        "forget prior": {
+          "description": "If true, the action starts with a fresh action stack.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "actionButtons": {
+      "title": "Action buttons",
+      "description": "List of extra buttons, or a Python expression (string) that returns such a list.",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/actionButton"
+          }
+        },
+        {
+          "$ref": "#/$defs/pythonExpression"
+        }
+      ]
+    },
+    "helpSpec": {
+      "title": "Help specification",
+      "description": "Contents of the Help tab. Either Markdown + Mako text, or a dictionary with `label`, `heading`, `content`, `audio`, and/or `video`.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/markdownText"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "label": {
+              "description": "Custom label for the Help tab button.",
+              "$ref": "#/$defs/makoText"
+            },
+            "heading": {
+              "description": "Heading shown above the help content.",
+              "$ref": "#/$defs/makoText"
+            },
+            "content": {
+              "$ref": "#/$defs/markdownText"
+            },
+            "audio": {
+              "$ref": "#/$defs/filePathList"
+            },
+            "video": {
+              "$ref": "#/$defs/filePathList"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "screenPartText": {
+      "title": "Screen part text",
+      "description": "Markdown + Mako text for a screen region (`pre`, `post`, `under`, `right`, `submit`, `footer`, …). A dictionary may be used to provide per-language versions keyed by language code.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/markdownText"
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/markdownText"
+          }
+        }
+      ]
+    },
+    "datatype": {
+      "title": "Field datatype",
+      "x-da-kind": "keyword",
+      "description": "The type of data the field collects, which controls the input widget shown.",
+      "type": "string",
+      "enum": [
+        "text",
+        "area",
+        "password",
+        "email",
+        "raw",
+        "date",
+        "time",
+        "datetime",
+        "number",
+        "integer",
+        "currency",
+        "range",
+        "file",
+        "files",
+        "camera",
+        "user",
+        "environment",
+        "camcorder",
+        "microphone",
+        "yesno",
+        "noyes",
+        "yesnowide",
+        "noyeswide",
+        "yesnoradio",
+        "noyesradio",
+        "yesnomaybe",
+        "noyesmaybe",
+        "checkboxes",
+        "multiselect",
+        "radio",
+        "dropdown",
+        "combobox",
+        "datalist",
+        "ajax",
+        "object",
+        "object_radio",
+        "object_checkboxes",
+        "object_multiselect",
+        "ml",
+        "mlarea"
+      ]
+    },
+    "inputType": {
+      "title": "Input type",
+      "x-da-kind": "keyword",
+      "description": "Overrides how a choice-based or text field is presented, without changing the datatype.",
+      "type": "string",
+      "enum": [
+        "area",
+        "dropdown",
+        "radio",
+        "combobox",
+        "datalist",
+        "ajax",
+        "hidden"
+      ]
+    },
+    "fieldCondition": {
+      "title": "Field condition",
+      "description": "Condition used by `show if` / `hide if` / `enable if` / `disable if`. Either the name of another variable on the screen (the field shows when it is truthy / equals the given value), or a dictionary with `variable` and `is` keys, or a dictionary with `code` containing a Python expression.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/variableName"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "variable": {
+              "$ref": "#/$defs/variableName"
+            },
+            "is": {
+              "description": "The value the variable must have (literal; not executed)."
+            },
+            "code": {
+              "$ref": "#/$defs/pythonExpression"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "choiceItem": {
+      "title": "Choice item",
+      "description": "One selectable option: plain text (label used as the value, Mako executed), a number or boolean, a single-entry dictionary mapping label to value, or a dictionary with explicit keys such as `label`, `value`, `help`, `default`, `image`, `show if`, and `group`.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/makoText"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "choicesSpec": {
+      "title": "Choices",
+      "description": "List of selectable options, or a Python expression (string) evaluated to generate them.",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/choiceItem"
+          }
+        },
+        {
+          "$ref": "#/$defs/pythonExpression"
+        }
+      ]
+    },
+    "fieldItem": {
+      "title": "Field item",
+      "description": "One entry in a `fields:` list. The user-visible label is given as a key mapping to the variable name (`Label: variable_name`), or with explicit `label` and `field` keys. All other keys configure the input widget.",
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "label": {
+          "description": "The label the user sees next to the input.",
+          "$ref": "#/$defs/makoText"
+        },
+        "field": {
+          "description": "The variable that will be set by this field.",
+          "$ref": "#/$defs/variableName"
+        },
+        "datatype": {
+          "$ref": "#/$defs/datatype"
+        },
+        "input type": {
+          "$ref": "#/$defs/inputType"
+        },
+        "required": {
+          "description": "Whether the field must be filled in before continuing.",
+          "$ref": "#/$defs/booleanOrExpression"
+        },
+        "hint": {
+          "description": "Placeholder text shown inside the input before the user types.",
+          "$ref": "#/$defs/makoText"
+        },
+        "help": {
+          "description": "Help text shown when the user clicks/hovers the field's help indicator.",
+          "$ref": "#/$defs/markdownText"
+        },
+        "default": {
+          "description": "Pre-filled value for the field. A literal value (not executed), or a dictionary with a `code` key containing a Python expression."
+        },
+        "choices": {
+          "$ref": "#/$defs/choicesSpec"
+        },
+        "code": {
+          "description": "Python expression that generates the list of choices for this field.",
+          "$ref": "#/$defs/pythonExpression"
+        },
+        "exclude": {
+          "description": "Python expression for choices to exclude from a generated list.",
+          "$ref": "#/$defs/pythonExpression"
+        },
+        "none of the above": {
+          "description": "For checkboxes — label text for the \"None of the above\" option (Mako executed), or false to disable it.",
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/makoText"
+            }
+          ]
+        },
+        "show if": {
+          "description": "Show this field only when the condition holds.",
+          "$ref": "#/$defs/fieldCondition"
+        },
+        "hide if": {
+          "description": "Hide this field when the condition holds.",
+          "$ref": "#/$defs/fieldCondition"
+        },
+        "js show if": {
+          "description": "JavaScript expression controlling field visibility in the browser.",
+          "$ref": "#/$defs/javascriptText"
+        },
+        "js hide if": {
+          "description": "JavaScript expression that hides the field when true.",
+          "$ref": "#/$defs/javascriptText"
+        },
+        "enable if": {
+          "description": "Enable this field only when the condition holds.",
+          "$ref": "#/$defs/fieldCondition"
+        },
+        "disable if": {
+          "description": "Disable this field when the condition holds.",
+          "$ref": "#/$defs/fieldCondition"
+        },
+        "validate": {
+          "description": "Python expression naming (or lambda providing) a function that validates the value.",
+          "$ref": "#/$defs/pythonExpression"
+        },
+        "validation messages": {
+          "description": "Custom error messages keyed by validation type (values are Mako text).",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/makoText"
+          }
+        },
+        "min": {
+          "description": "Minimum value (number) or earliest date (literal text; not executed).",
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/plainText"
+            }
+          ]
+        },
+        "max": {
+          "description": "Maximum value (number) or latest date (literal text; not executed).",
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/plainText"
+            }
+          ]
+        },
+        "minlength": {
+          "description": "Minimum number of characters (or checkbox selections).",
+          "type": "integer"
+        },
+        "maxlength": {
+          "description": "Maximum number of characters (or checkbox selections).",
+          "type": "integer"
+        },
+        "step": {
+          "description": "Numeric step size / decimal precision for number inputs (number or literal numeric text).",
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/plainText"
+            }
+          ]
+        },
+        "scale": {
+          "description": "Scale for `range` sliders (e.g. `logarithmic`).",
+          "$ref": "#/$defs/plainText"
+        },
+        "rows": {
+          "description": "Number of rows for an `area` text box.",
+          "type": "integer"
+        },
+        "note": {
+          "description": "Freestanding Markdown + Mako text displayed in the field list (not an input).",
+          "$ref": "#/$defs/markdownText"
+        },
+        "html": {
+          "description": "Raw HTML displayed in the field list (not an input).",
+          "$ref": "#/$defs/htmlText"
+        },
+        "no label": {
+          "description": "Suppress the label for this field: true/false alongside a `field` key, or — as the documented shorthand — the variable name itself (`- no label: my_variable`).",
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/variableName"
+            }
+          ]
+        },
+        "label above field": {
+          "description": "Place the label above the input instead of beside it.",
+          "type": "boolean"
+        },
+        "grid": {
+          "description": "Bootstrap grid width (1–12) or grid dictionary for laying out fields side by side.",
+          "type": [
+            "integer",
+            "object"
+          ]
+        },
+        "item grid": {
+          "description": "Grid layout applied to the items of a checkboxes/radio field.",
+          "type": [
+            "integer",
+            "object"
+          ]
+        },
+        "address autocomplete": {
+          "description": "Enable address autocompletion: true, a configuration dictionary, or the name of a configuration/function (identifier).",
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/identifier"
+            }
+          ]
+        },
+        "accept": {
+          "description": "For file fields — accepted MIME types/extensions, written as a JavaScript-style expression string.",
+          "$ref": "#/$defs/javascriptText"
+        },
+        "maximum image size": {
+          "description": "For image uploads — maximum width/height in pixels before resizing (integer, or a Python expression).",
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "$ref": "#/$defs/pythonExpression"
+            }
+          ]
+        },
+        "image upload type": {
+          "description": "Format uploaded images are converted to.",
+          "type": "string",
+          "enum": [
+            "png",
+            "jpeg",
+            "bmp"
+          ]
+        },
+        "file css class": {
+          "description": "CSS class for the file input widget (null for the browser default).",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/cssClasses"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "persistent": {
+          "description": "For file fields — keep the file after the session is deleted.",
+          "$ref": "#/$defs/booleanOrExpression"
+        },
+        "private": {
+          "description": "For file fields — restrict access to the uploading user.",
+          "$ref": "#/$defs/booleanOrExpression"
+        },
+        "allow users": {
+          "description": "Users allowed to access an uploaded file: a list of user identifiers, or a Python expression producing one.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/pythonExpression"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/plainText"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "allow privileges": {
+          "description": "Privilege levels allowed to access an uploaded file: a list of privilege names, or a Python expression producing one.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/pythonExpression"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/plainText"
+              }
+            }
+          ]
+        },
+        "currency symbol": {
+          "description": "Currency symbol overriding the locale default (literal text).",
+          "$ref": "#/$defs/plainText"
+        },
+        "css class": {
+          "description": "Extra CSS class(es) applied to the field.",
+          "$ref": "#/$defs/cssClasses"
+        },
+        "color": {
+          "description": "Color used by some widgets.",
+          "$ref": "#/$defs/bootstrapColor"
+        },
+        "uncheck others": {
+          "description": "Make this yes/no checkbox act as \"None of the above\" (true, or list of fields it unchecks).",
+          "type": [
+            "boolean",
+            "array"
+          ]
+        },
+        "check others": {
+          "description": "Make this yes/no checkbox act as \"All of the above\" (true, or list of fields it checks).",
+          "type": [
+            "boolean",
+            "array"
+          ]
+        },
+        "object labeler": {
+          "description": "Python expression for the function used to label objects in object-based choice lists.",
+          "$ref": "#/$defs/pythonExpression"
+        },
+        "disable others": {
+          "description": "When this field is filled, disable the listed other fields (or all).",
+          "type": [
+            "boolean",
+            "array"
+          ]
+        },
+        "shuffle": {
+          "description": "Randomize the order of choices.",
+          "type": "boolean"
+        },
+        "field metadata": {
+          "description": "Arbitrary metadata about the field, available in the interview's JSON representation.",
+          "type": "object"
+        }
+      },
+      "additionalProperties": true
+    },
+    "fieldsSpec": {
+      "title": "Fields list",
+      "description": "List of inputs shown on one screen. Each item is a field definition, or a `code` item that generates field definitions dynamically.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fieldItem"
+      }
+    },
+    "metadataBlock": {
+      "title": "metadata block",
+      "description": "Information about the interview: title, authors, and interview-wide UI configuration. Unknown keys are allowed (metadata may carry arbitrary author-defined entries readable via `interview_metadata()`).",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "Name of the interview shown in the navigation bar and interview list.",
+          "$ref": "#/$defs/screenPartText"
+        },
+        "short title": {
+          "description": "Abbreviated title shown on small screens.",
+          "$ref": "#/$defs/screenPartText"
+        },
+        "subtitle": {
+          "description": "Description shown in the user's interview list.",
+          "$ref": "#/$defs/screenPartText"
+        },
+        "description": {
+          "description": "Summary of the interview (shown in the interview list and social metadata).",
+          "$ref": "#/$defs/screenPartText"
+        },
+        "tab title": {
+          "description": "Text shown in the browser tab.",
+          "$ref": "#/$defs/screenPartText"
+        },
+        "authors": {
+          "description": "List of authors — each a dictionary with `name` and optionally `organization`, or a plain name.",
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object"
+              },
+              {
+                "$ref": "#/$defs/plainText"
+              }
+            ]
+          }
+        },
+        "revision_date": {
+          "description": "Date the interview was last revised (literal date text).",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/plainText"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "logo": {
+          "description": "Raw HTML shown in place of the title in the navigation bar.",
+          "$ref": "#/$defs/htmlText"
+        },
+        "short logo": {
+          "description": "Raw HTML logo used on small screens.",
+          "$ref": "#/$defs/htmlText"
+        },
+        "title url": {
+          "description": "URL opened when the navbar title is clicked.",
+          "$ref": "#/$defs/urlText"
+        },
+        "title url opens in other window": {
+          "description": "Whether the title link opens in a new tab.",
+          "type": "boolean"
+        },
+        "navigation bar html": {
+          "description": "Raw HTML inserted into the navigation bar.",
+          "$ref": "#/$defs/htmlText"
+        },
+        "exit link": {
+          "description": "Behavior of the Exit menu option.",
+          "type": "string",
+          "enum": [
+            "exit",
+            "leave",
+            "logout",
+            "exit_logout"
+          ]
+        },
+        "exit url": {
+          "description": "URL the user is sent to on exit.",
+          "$ref": "#/$defs/urlText"
+        },
+        "exit label": {
+          "description": "Custom label for the Exit menu option.",
+          "$ref": "#/$defs/screenPartText"
+        },
+        "unlisted": {
+          "description": "Hide the interview from the `/list` page.",
+          "type": "boolean"
+        },
+        "hidden": {
+          "description": "Hide sessions of this interview from \"My Interviews\".",
+          "type": "boolean"
+        },
+        "tags": {
+          "description": "Keywords categorizing the interview (literal text).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plainText"
+          }
+        },
+        "sessions are unique": {
+          "description": "Allow only one session per user (requires login). Boolean or Python expression.",
+          "$ref": "#/$defs/booleanOrExpression"
+        },
+        "temporary session": {
+          "description": "Delete any existing session when a new one starts.",
+          "type": "boolean"
+        },
+        "require login": {
+          "description": "Require the user to be logged in.",
+          "type": "boolean"
+        },
+        "required privileges": {
+          "description": "Role name(s) allowed to use the interview.",
+          "$ref": "#/$defs/stringOrStringList"
+        },
+        "required privileges for listing": {
+          "description": "Role name(s) that see the interview on the `/list` page.",
+          "$ref": "#/$defs/stringOrStringList"
+        },
+        "required privileges for initiating": {
+          "description": "Role name(s) allowed to start new sessions (or null).",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/stringOrStringList"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "show login": {
+          "description": "Whether to show the Sign in link.",
+          "type": "boolean"
+        },
+        "error action": {
+          "description": "Action/event invoked when an error occurs.",
+          "$ref": "#/$defs/actionName"
+        },
+        "error help": {
+          "description": "Guidance text shown on error screens.",
+          "$ref": "#/$defs/screenPartText"
+        },
+        "date format": {
+          "description": "Default format string for dates (literal, e.g. `MM/dd/yyyy`).",
+          "$ref": "#/$defs/plainText"
+        },
+        "time format": {
+          "description": "Default format string for times (literal).",
+          "$ref": "#/$defs/plainText"
+        },
+        "datetime format": {
+          "description": "Default format string for datetimes (literal).",
+          "$ref": "#/$defs/plainText"
+        },
+        "default language": {
+          "description": "Language assumed for blocks that do not declare one.",
+          "$ref": "#/$defs/languageCode"
+        },
+        "social": {
+          "description": "Open Graph / Twitter card metadata for sharing.",
+          "type": "object"
+        },
+        "email config": {
+          "description": "Name of the mail configuration used by this interview.",
+          "$ref": "#/$defs/identifier"
+        },
+        "suppress loading util": {
+          "description": "Skip the automatic import of docassemble.base.util.",
+          "type": "boolean"
+        },
+        "pre": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "submit": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "post": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "under": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "right": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "footer": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "help label": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "continue button label": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "continue button color": {
+          "$ref": "#/$defs/bootstrapColor"
+        },
+        "resume button label": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "resume button color": {
+          "$ref": "#/$defs/bootstrapColor"
+        },
+        "back button label": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "back button color": {
+          "$ref": "#/$defs/bootstrapColor"
+        },
+        "help button color": {
+          "$ref": "#/$defs/bootstrapColor"
+        }
+      },
+      "additionalProperties": true
+    },
+    "objectsSpec": {
+      "title": "objects block value",
+      "description": "Object declarations: a list of `variable: ClassName` entries. The key is a variable name; the value is a Python class name or expression (e.g. `DAList.using(object_type=Individual)`).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "$ref": "#/$defs/pythonExpression"
+        }
+      }
+    },
+    "featuresBlock": {
+      "title": "features block",
+      "description": "Interview-wide feature toggles and front-end configuration.",
+      "type": "object",
+      "properties": {
+        "navigation": {
+          "description": "Show the section navigation bar.",
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "const": "horizontal"
+            }
+          ]
+        },
+        "navigation back button": {
+          "description": "Show a back button in the navigation bar.",
+          "type": "boolean"
+        },
+        "progress bar": {
+          "description": "Show a progress bar.",
+          "type": "boolean"
+        },
+        "show progress bar percentage": {
+          "description": "Display the numeric percentage on the progress bar.",
+          "type": "boolean"
+        },
+        "progress bar method": {
+          "description": "How progress advances (`default`, `strict`, …).",
+          "$ref": "#/$defs/plainText"
+        },
+        "progress bar multiplier": {
+          "description": "Fraction of remaining progress consumed per step.",
+          "type": "number"
+        },
+        "question back button": {
+          "description": "Show a back button on each question screen.",
+          "type": "boolean"
+        },
+        "question help button": {
+          "description": "Show help as a button rather than a tab.",
+          "type": "boolean"
+        },
+        "hide navbar": {
+          "description": "Hide the navigation bar entirely.",
+          "type": "boolean"
+        },
+        "hide standard menu": {
+          "description": "Hide the standard menu items.",
+          "type": "boolean"
+        },
+        "javascript": {
+          "description": "JavaScript file(s) loaded with the interview.",
+          "$ref": "#/$defs/filePathList"
+        },
+        "css": {
+          "description": "CSS file(s) loaded with the interview.",
+          "$ref": "#/$defs/filePathList"
+        },
+        "bootstrap theme": {
+          "description": "Bootstrap theme file replacing the standard styling.",
+          "$ref": "#/$defs/filePath"
+        },
+        "inverse navbar": {
+          "description": "Use the inverse (light-on-dark) navbar style.",
+          "type": "boolean"
+        },
+        "small screen navigation": {
+          "description": "How section navigation appears on small screens (boolean or `dropdown`).",
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "const": "dropdown"
+            }
+          ]
+        },
+        "review button color": {
+          "description": "Color of review buttons.",
+          "$ref": "#/$defs/bootstrapColor"
+        },
+        "review button icon": {
+          "description": "Icon used on review buttons.",
+          "$ref": "#/$defs/iconName"
+        },
+        "checkin interval": {
+          "description": "Milliseconds between browser check-ins with the server.",
+          "type": "integer"
+        },
+        "go full screen": {
+          "description": "Go full screen when embedded.",
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "const": "mobile"
+            }
+          ]
+        },
+        "cache documents": {
+          "description": "Cache assembled documents.",
+          "type": "boolean"
+        },
+        "pdf/a": {
+          "description": "Produce PDF/A output by default.",
+          "type": "boolean"
+        },
+        "tagged pdf": {
+          "description": "Produce tagged PDFs by default.",
+          "type": "boolean"
+        },
+        "maximum image size": {
+          "description": "Default maximum size for uploaded images in pixels (integer, or a Python expression).",
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "$ref": "#/$defs/pythonExpression"
+            }
+          ]
+        },
+        "image upload type": {
+          "description": "Default format for uploaded images.",
+          "type": "string",
+          "enum": [
+            "png",
+            "jpeg",
+            "bmp"
+          ]
+        },
+        "debug": {
+          "description": "Show debugging information (overrides server default).",
+          "type": "boolean"
+        },
+        "labels above fields": {
+          "description": "Place field labels above inputs by default.",
+          "type": "boolean"
+        },
+        "floating labels": {
+          "description": "Use floating labels on inputs.",
+          "type": "boolean"
+        },
+        "centered": {
+          "description": "Center interview content (set false for full width).",
+          "type": "boolean"
+        },
+        "wide side by side": {
+          "description": "Use wide layout for side-by-side fields.",
+          "type": "boolean"
+        },
+        "table width": {
+          "description": "Character width used when rendering Markdown tables.",
+          "type": "integer"
+        },
+        "use catchall": {
+          "description": "Enable catchall questions for undefined variables.",
+          "type": "boolean"
+        },
+        "escape user input": {
+          "description": "Escape HTML in user input.",
+          "type": "boolean"
+        },
+        "popover trigger": {
+          "description": "Browser event that opens help popovers (e.g. `focus`, `hover`).",
+          "$ref": "#/$defs/plainText"
+        },
+        "disable analytics": {
+          "description": "Turn off analytics features for this interview.",
+          "type": "boolean"
+        },
+        "require login": {
+          "description": "Require login to use the interview.",
+          "type": "boolean"
+        },
+        "loop limit": {
+          "description": "Maximum iterations in interview logic loops.",
+          "type": "integer"
+        },
+        "recursion limit": {
+          "description": "Maximum recursion depth in interview logic.",
+          "type": "integer"
+        }
+      },
+      "additionalProperties": true
+    },
+    "sectionsSpec": {
+      "title": "sections block value",
+      "description": "Navigation sections: a list where each item is a section name (plain text), a `keyword: Display Name` dictionary, or a dictionary with `subsections`.",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/plainText"
+          },
+          {
+            "type": "object"
+          }
+        ]
+      }
+    },
+    "interviewHelpBlock": {
+      "title": "interview help block",
+      "description": "Help content shown on every screen's Help tab.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "description": "Custom label for the Help tab.",
+          "$ref": "#/$defs/makoText"
+        },
+        "heading": {
+          "description": "Heading above the help content.",
+          "$ref": "#/$defs/makoText"
+        },
+        "content": {
+          "$ref": "#/$defs/markdownText"
+        },
+        "audio": {
+          "$ref": "#/$defs/filePathList"
+        },
+        "video": {
+          "$ref": "#/$defs/filePathList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "defaultScreenParts": {
+      "title": "default screen parts block",
+      "description": "Default content for screen regions, applied to every question that does not override them.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "short title": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "subtitle": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "tab title": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "logo": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "short logo": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "pre": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "submit": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "post": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "under": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "right": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "footer": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "help label": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "back button label": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "corner back button label": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "continue button label": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "resume button label": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "exit label": {
+          "$ref": "#/$defs/screenPartText"
+        },
+        "exit link": {
+          "$ref": "#/$defs/plainText"
+        },
+        "exit url": {
+          "$ref": "#/$defs/urlText"
+        },
+        "date format": {
+          "$ref": "#/$defs/plainText"
+        },
+        "time format": {
+          "$ref": "#/$defs/plainText"
+        },
+        "datetime format": {
+          "$ref": "#/$defs/plainText"
+        }
+      },
+      "additionalProperties": true
+    },
+    "imageSets": {
+      "title": "image sets block value",
+      "description": "Collections of decoration icons, each with an `attribution` and an `images` dictionary mapping icon names to files.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "attribution": {
+            "description": "Credit text shown when icons from this set are used (Markdown).",
+            "$ref": "#/$defs/markdownText"
+          },
+          "images": {
+            "description": "Mapping of icon names to image files.",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/filePath"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "tableColumns": {
+      "title": "table columns",
+      "description": "Column definitions for a `table` block: a list of `Header: expression` dictionaries. The header is Mako text; the value is a Python expression computing the cell value for each `row_item`.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "$ref": "#/$defs/pythonExpression"
+        }
+      }
+    },
+    "onChangeSpec": {
+      "title": "on change block value",
+      "description": "Mapping of variable names to Python code run when that variable changes.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/pythonCode"
+      }
+    },
+    "translationsSpec": {
+      "title": "translations block value",
+      "description": "List of translation files (XLSX/XLIFF) providing translated interview text.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/filePath"
+      }
+    },
+    "questionChoices": {
+      "title": "Question-level choices/buttons",
+      "description": "Options offered for a multiple-choice question (used with `field:`), or special buttons such as `Exit: exit` / `Restart: restart`. Items may be plain labels (Mako executed), `label: value` dictionaries, or dictionaries with keys like `label`, `value`, `image`, `help`, `default`, `show if`, and `code` for computed lists. Giving a Python expression (string) instead of a list generates the options at runtime.",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/makoText"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          }
+        },
+        {
+          "$ref": "#/$defs/pythonExpression"
+        }
+      ]
+    },
+    "reviewItem": {
+      "title": "Review item",
+      "description": "One entry on an answer-review screen. Common shapes: `Edit Label: variable_name` (label is Mako text, value is a variable name), or a dictionary with keys such as `Edit`/`Revisit` (label), `button` (Markdown + Mako for the button area), `fields`, `note`, `html`, `show if`, `action`, `recompute`, `set`, and `undefine`.",
+      "type": "object"
+    },
+    "reviewSpec": {
+      "title": "Review specification",
+      "description": "List of review items shown on a review-your-answers screen.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reviewItem"
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+# Demonstrates document assembly: templates, attachments from Markdown
+# content and a DOCX template, plus a signature question.
+metadata:
+  title: Simple Letter Generator
+---
+objects:
+  - client: Individual
+---
+template: closing_paragraph
+subject: Closing
+content: |
+  Thank you for your attention to this matter.
+---
+question: |
+  Please sign below.
+signature: client_signature
+under: |
+  ${ client.name }
+---
+question: Your letter is ready.
+event: letter_screen
+attachment:
+  name: Demand letter
+  filename: demand_letter
+  variable name: demand_letter
+  content: |
+    Dear ${ client.name },
+
+    ${ closing_paragraph }
+  valid formats:
+    - pdf
+    - docx
+allow emailing: true
+---
+question: Here is your contract.
+attachments:
+  - name: Contract
+    filename: contract
+    docx template file: contract_template.docx
+    field variables:
+      - client
+    valid formats:
+      - pdf
+  - name: Cover sheet
+    filename: cover
+    pdf template file: cover.pdf
+    fields:
+      - "client_name": ${ client.name }
+      - "date": ${ today() }

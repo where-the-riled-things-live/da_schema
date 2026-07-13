@@ -1,0 +1,410 @@
+# ---------------------------------------------------------------------------
+# initial.yaml — definitions for "initial blocks"
+#
+# Blocks that configure the interview as a whole: metadata, objects,
+# includes, features, sections, help, templates, tables, and data blocks.
+# Reference: https://docassemble.org/docs/initial.html
+#
+# Value-kind rule: no bare `type: string` — string values reference a kind
+# definition from common.yaml (see the x-da-kind legend there).
+# ---------------------------------------------------------------------------
+
+metadataBlock:
+  title: metadata block
+  description: >-
+    Information about the interview: title, authors, and interview-wide UI
+    configuration. Unknown keys are allowed (metadata may carry arbitrary
+    author-defined entries readable via `interview_metadata()`).
+  type: object
+  properties:
+    title:
+      description: Name of the interview shown in the navigation bar and interview list.
+      $ref: "#/$defs/screenPartText"
+    short title:
+      description: Abbreviated title shown on small screens.
+      $ref: "#/$defs/screenPartText"
+    subtitle:
+      description: Description shown in the user's interview list.
+      $ref: "#/$defs/screenPartText"
+    description:
+      description: Summary of the interview (shown in the interview list and social metadata).
+      $ref: "#/$defs/screenPartText"
+    tab title:
+      description: Text shown in the browser tab.
+      $ref: "#/$defs/screenPartText"
+    authors:
+      description: >-
+        List of authors — each a dictionary with `name` and optionally
+        `organization`, or a plain name.
+      type: array
+      items:
+        oneOf:
+          - type: object
+          - $ref: "#/$defs/plainText"
+    revision_date:
+      description: Date the interview was last revised (literal date text).
+      oneOf:
+        - $ref: "#/$defs/plainText"
+        - type: number
+    logo:
+      description: Raw HTML shown in place of the title in the navigation bar.
+      $ref: "#/$defs/htmlText"
+    short logo:
+      description: Raw HTML logo used on small screens.
+      $ref: "#/$defs/htmlText"
+    title url:
+      description: URL opened when the navbar title is clicked.
+      $ref: "#/$defs/urlText"
+    title url opens in other window:
+      description: Whether the title link opens in a new tab.
+      type: boolean
+    navigation bar html:
+      description: Raw HTML inserted into the navigation bar.
+      $ref: "#/$defs/htmlText"
+    exit link:
+      description: Behavior of the Exit menu option.
+      type: string
+      enum: [exit, leave, logout, exit_logout]
+    exit url:
+      description: URL the user is sent to on exit.
+      $ref: "#/$defs/urlText"
+    exit label:
+      description: Custom label for the Exit menu option.
+      $ref: "#/$defs/screenPartText"
+    unlisted:
+      description: Hide the interview from the `/list` page.
+      type: boolean
+    hidden:
+      description: Hide sessions of this interview from "My Interviews".
+      type: boolean
+    tags:
+      description: Keywords categorizing the interview (literal text).
+      type: array
+      items:
+        $ref: "#/$defs/plainText"
+    sessions are unique:
+      description: Allow only one session per user (requires login). Boolean or Python expression.
+      $ref: "#/$defs/booleanOrExpression"
+    temporary session:
+      description: Delete any existing session when a new one starts.
+      type: boolean
+    require login:
+      description: Require the user to be logged in.
+      type: boolean
+    required privileges:
+      description: Role name(s) allowed to use the interview.
+      $ref: "#/$defs/stringOrStringList"
+    required privileges for listing:
+      description: Role name(s) that see the interview on the `/list` page.
+      $ref: "#/$defs/stringOrStringList"
+    required privileges for initiating:
+      description: Role name(s) allowed to start new sessions (or null).
+      oneOf:
+        - $ref: "#/$defs/stringOrStringList"
+        - type: "null"
+    show login:
+      description: Whether to show the Sign in link.
+      type: boolean
+    error action:
+      description: Action/event invoked when an error occurs.
+      $ref: "#/$defs/actionName"
+    error help:
+      description: Guidance text shown on error screens.
+      $ref: "#/$defs/screenPartText"
+    date format:
+      description: Default format string for dates (literal, e.g. `MM/dd/yyyy`).
+      $ref: "#/$defs/plainText"
+    time format:
+      description: Default format string for times (literal).
+      $ref: "#/$defs/plainText"
+    datetime format:
+      description: Default format string for datetimes (literal).
+      $ref: "#/$defs/plainText"
+    default language:
+      description: Language assumed for blocks that do not declare one.
+      $ref: "#/$defs/languageCode"
+    social:
+      description: Open Graph / Twitter card metadata for sharing.
+      type: object
+    email config:
+      description: Name of the mail configuration used by this interview.
+      $ref: "#/$defs/identifier"
+    suppress loading util:
+      description: Skip the automatic import of docassemble.base.util.
+      type: boolean
+    pre:
+      $ref: "#/$defs/screenPartText"
+    submit:
+      $ref: "#/$defs/screenPartText"
+    post:
+      $ref: "#/$defs/screenPartText"
+    under:
+      $ref: "#/$defs/screenPartText"
+    right:
+      $ref: "#/$defs/screenPartText"
+    footer:
+      $ref: "#/$defs/screenPartText"
+    help label:
+      $ref: "#/$defs/screenPartText"
+    continue button label:
+      $ref: "#/$defs/screenPartText"
+    continue button color:
+      $ref: "#/$defs/bootstrapColor"
+    resume button label:
+      $ref: "#/$defs/screenPartText"
+    resume button color:
+      $ref: "#/$defs/bootstrapColor"
+    back button label:
+      $ref: "#/$defs/screenPartText"
+    back button color:
+      $ref: "#/$defs/bootstrapColor"
+    help button color:
+      $ref: "#/$defs/bootstrapColor"
+  additionalProperties: true
+
+objectsSpec:
+  title: objects block value
+  description: >-
+    Object declarations: a list of `variable: ClassName` entries. The key
+    is a variable name; the value is a Python class name or expression
+    (e.g. `DAList.using(object_type=Individual)`).
+  type: array
+  items:
+    type: object
+    minProperties: 1
+    additionalProperties:
+      $ref: "#/$defs/pythonExpression"
+
+featuresBlock:
+  title: features block
+  description: Interview-wide feature toggles and front-end configuration.
+  type: object
+  properties:
+    navigation:
+      description: Show the section navigation bar.
+      oneOf:
+        - type: boolean
+        - const: horizontal
+    navigation back button:
+      description: Show a back button in the navigation bar.
+      type: boolean
+    progress bar:
+      description: Show a progress bar.
+      type: boolean
+    show progress bar percentage:
+      description: Display the numeric percentage on the progress bar.
+      type: boolean
+    progress bar method:
+      description: How progress advances (`default`, `strict`, …).
+      $ref: "#/$defs/plainText"
+    progress bar multiplier:
+      description: Fraction of remaining progress consumed per step.
+      type: number
+    question back button:
+      description: Show a back button on each question screen.
+      type: boolean
+    question help button:
+      description: Show help as a button rather than a tab.
+      type: boolean
+    hide navbar:
+      description: Hide the navigation bar entirely.
+      type: boolean
+    hide standard menu:
+      description: Hide the standard menu items.
+      type: boolean
+    javascript:
+      description: JavaScript file(s) loaded with the interview.
+      $ref: "#/$defs/filePathList"
+    css:
+      description: CSS file(s) loaded with the interview.
+      $ref: "#/$defs/filePathList"
+    bootstrap theme:
+      description: Bootstrap theme file replacing the standard styling.
+      $ref: "#/$defs/filePath"
+    inverse navbar:
+      description: Use the inverse (light-on-dark) navbar style.
+      type: boolean
+    small screen navigation:
+      description: How section navigation appears on small screens (boolean or `dropdown`).
+      oneOf:
+        - type: boolean
+        - const: dropdown
+    review button color:
+      description: Color of review buttons.
+      $ref: "#/$defs/bootstrapColor"
+    review button icon:
+      description: Icon used on review buttons.
+      $ref: "#/$defs/iconName"
+    checkin interval:
+      description: Milliseconds between browser check-ins with the server.
+      type: integer
+    go full screen:
+      description: Go full screen when embedded.
+      oneOf:
+        - type: boolean
+        - const: mobile
+    cache documents:
+      description: Cache assembled documents.
+      type: boolean
+    pdf/a:
+      description: Produce PDF/A output by default.
+      type: boolean
+    tagged pdf:
+      description: Produce tagged PDFs by default.
+      type: boolean
+    maximum image size:
+      description: Default maximum size for uploaded images in pixels (integer, or a Python expression).
+      oneOf:
+        - type: integer
+        - $ref: "#/$defs/pythonExpression"
+    image upload type:
+      description: Default format for uploaded images.
+      type: string
+      enum: [png, jpeg, bmp]
+    debug:
+      description: Show debugging information (overrides server default).
+      type: boolean
+    labels above fields:
+      description: Place field labels above inputs by default.
+      type: boolean
+    floating labels:
+      description: Use floating labels on inputs.
+      type: boolean
+    centered:
+      description: Center interview content (set false for full width).
+      type: boolean
+    wide side by side:
+      description: Use wide layout for side-by-side fields.
+      type: boolean
+    table width:
+      description: Character width used when rendering Markdown tables.
+      type: integer
+    use catchall:
+      description: Enable catchall questions for undefined variables.
+      type: boolean
+    escape user input:
+      description: Escape HTML in user input.
+      type: boolean
+    popover trigger:
+      description: Browser event that opens help popovers (e.g. `focus`, `hover`).
+      $ref: "#/$defs/plainText"
+    disable analytics:
+      description: Turn off analytics features for this interview.
+      type: boolean
+    require login:
+      description: Require login to use the interview.
+      type: boolean
+    loop limit:
+      description: Maximum iterations in interview logic loops.
+      type: integer
+    recursion limit:
+      description: Maximum recursion depth in interview logic.
+      type: integer
+  additionalProperties: true
+
+sectionsSpec:
+  title: sections block value
+  description: >-
+    Navigation sections: a list where each item is a section name (plain
+    text), a `keyword: Display Name` dictionary, or a dictionary with
+    `subsections`.
+  type: array
+  items:
+    oneOf:
+      - $ref: "#/$defs/plainText"
+      - type: object
+
+interviewHelpBlock:
+  title: interview help block
+  description: Help content shown on every screen's Help tab.
+  type: object
+  properties:
+    label:
+      description: Custom label for the Help tab.
+      $ref: "#/$defs/makoText"
+    heading:
+      description: Heading above the help content.
+      $ref: "#/$defs/makoText"
+    content:
+      $ref: "#/$defs/markdownText"
+    audio:
+      $ref: "#/$defs/filePathList"
+    video:
+      $ref: "#/$defs/filePathList"
+  additionalProperties: false
+
+defaultScreenParts:
+  title: default screen parts block
+  description: Default content for screen regions, applied to every question that does not override them.
+  type: object
+  properties:
+    title: { $ref: "#/$defs/screenPartText" }
+    short title: { $ref: "#/$defs/screenPartText" }
+    subtitle: { $ref: "#/$defs/screenPartText" }
+    tab title: { $ref: "#/$defs/screenPartText" }
+    logo: { $ref: "#/$defs/screenPartText" }
+    short logo: { $ref: "#/$defs/screenPartText" }
+    pre: { $ref: "#/$defs/screenPartText" }
+    submit: { $ref: "#/$defs/screenPartText" }
+    post: { $ref: "#/$defs/screenPartText" }
+    under: { $ref: "#/$defs/screenPartText" }
+    right: { $ref: "#/$defs/screenPartText" }
+    footer: { $ref: "#/$defs/screenPartText" }
+    help label: { $ref: "#/$defs/screenPartText" }
+    back button label: { $ref: "#/$defs/screenPartText" }
+    corner back button label: { $ref: "#/$defs/screenPartText" }
+    continue button label: { $ref: "#/$defs/screenPartText" }
+    resume button label: { $ref: "#/$defs/screenPartText" }
+    exit label: { $ref: "#/$defs/screenPartText" }
+    exit link: { $ref: "#/$defs/plainText" }
+    exit url: { $ref: "#/$defs/urlText" }
+    date format: { $ref: "#/$defs/plainText" }
+    time format: { $ref: "#/$defs/plainText" }
+    datetime format: { $ref: "#/$defs/plainText" }
+  additionalProperties: true
+
+imageSets:
+  title: image sets block value
+  description: >-
+    Collections of decoration icons, each with an `attribution` and an
+    `images` dictionary mapping icon names to files.
+  type: object
+  additionalProperties:
+    type: object
+    properties:
+      attribution:
+        description: Credit text shown when icons from this set are used (Markdown).
+        $ref: "#/$defs/markdownText"
+      images:
+        description: Mapping of icon names to image files.
+        type: object
+        additionalProperties:
+          $ref: "#/$defs/filePath"
+    additionalProperties: false
+
+tableColumns:
+  title: table columns
+  description: >-
+    Column definitions for a `table` block: a list of `Header: expression`
+    dictionaries. The header is Mako text; the value is a Python expression
+    computing the cell value for each `row_item`.
+  type: array
+  items:
+    type: object
+    minProperties: 1
+    additionalProperties:
+      $ref: "#/$defs/pythonExpression"
+
+onChangeSpec:
+  title: on change block value
+  description: Mapping of variable names to Python code run when that variable changes.
+  type: object
+  additionalProperties:
+    $ref: "#/$defs/pythonCode"
+
+translationsSpec:
+  title: translations block value
+  description: List of translation files (XLSX/XLIFF) providing translated interview text.
+  type: array
+  items:
+    $ref: "#/$defs/filePath"

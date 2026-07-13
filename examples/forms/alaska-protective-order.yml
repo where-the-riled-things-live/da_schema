@@ -1,0 +1,522 @@
+# ===========================================================================
+# alaska-protective-order.yml
+#
+# Example interview modeled on Alaska form DV-100, Petition for Domestic
+# Violence Protective Order (AS 18.66.100–.990, Civil Rule 65.1).
+#
+# ILLUSTRATIVE EXAMPLE ONLY — not legal advice and not the official court
+# form. Modeled on the public DV-100 to demonstrate this schema.
+#
+# The question ORDER and CONFIGURATION here are deliberately
+# trauma-informed:
+#   1. Safety screening comes before everything else.
+#   2. The user is oriented first: what to expect, how long, that they can
+#      stop and return, and how to leave the site quickly.
+#   3. Confidentiality preferences are asked BEFORE any address is
+#      collected, so nobody reveals a location they wanted private.
+#   4. Easy, factual questions (eligibility, names) come before the
+#      hardest one (describing the abuse), and the narrative screen is
+#      framed with consent-based language and no minimum length.
+#   5. A quick-exit link is on every screen (footer), a review screen
+#      precedes assembly, and progress is always visible.
+# ===========================================================================
+metadata:
+  title: Protective Order Petition (Alaska)
+  short title: Protective Order
+  description: >-
+    A guided example interview that prepares a petition for a domestic
+    violence protective order, modeled on Alaska form DV-100.
+  exit link: exit
+  exit url: https://www.weather.gov
+  exit label: Leave quickly
+  unlisted: true
+---
+features:
+  progress bar: true
+  show progress bar percentage: false
+  navigation: true
+  question back button: true
+  question help button: true
+---
+sections:
+  - safety: Your safety
+  - basics: Getting started
+  - people: About the people
+  - children: Children
+  - incident: What happened
+  - protections: Protections
+  - finish: Review and finish
+---
+default screen parts:
+  footer: |
+    [Leave this site quickly](https://www.weather.gov) — this link opens a
+    weather website. Computer use can be monitored; if it is not safe to
+    continue, close this window and clear your browser history.
+---
+terms:
+  ex parte: >-
+    A short-term order a judge can sign the same day, based only on your
+    petition, before the other person is notified.
+  respondent: The person you are asking to be protected from.
+  petitioner: The person asking the court for protection (you).
+---
+objects:
+  - petitioner: Individual
+  - respondent: Individual
+  - children: DAList.using(object_type=Individual, complete_attribute='complete')
+---
+# ---------------------------------------------------------------------------
+# Interview logic — this order IS the trauma-informed design.
+# ---------------------------------------------------------------------------
+mandatory: true
+code: |
+  safety_screen_done
+  intro_seen
+  if not qualifies:
+    no_qualifying_relationship
+  confidentiality_choice_done
+  petitioner_info_done
+  respondent_info_done
+  children_info_done
+  incident_described
+  protections_chosen
+  review_seen
+  petition_screen
+---
+# --- 1. Safety first ---------------------------------------------------------
+id: safety screen
+section: safety
+progress: 5
+question: |
+  Before we begin — are you safe right now?
+subquestion: |
+  If you are in immediate danger, please call **911** now. This form will
+  still be here when you are safe.
+
+  If it is hard to talk, you can text 911 in many areas of Alaska.
+fields:
+  - I am safe enough to continue: safe_to_continue
+    datatype: yesnoradio
+continue button field: safety_screen_done
+help:
+  label: More support
+  content: |
+    You can reach an advocate any time at the **Alaska CDVSA hotline** or
+    the National Domestic Violence Hotline, 1-800-799-7233 (call or text
+    START to 88788). Advocates can help you fill out this petition.
+---
+# --- 2. Orientation: what to expect, in plain language -----------------------
+id: intro
+section: basics
+progress: 10
+question: |
+  We will go at your pace.
+subquestion: |
+  This interview prepares a **petition for a protective order** — the paper
+  that asks an Alaska court to order someone to stop hurting, threatening,
+  or contacting you.
+
+  A few things to know before we start:
+
+  * It usually takes **20 to 40 minutes**. You can stop at any time and
+    nothing is sent to the court until you file it.
+  * You will be asked to describe what happened. Share only what you are
+    comfortable sharing — you can add more later, and there is no wrong
+    way to tell your story.
+  * Your address can stay **confidential**. We will ask about that before
+    we ask where you live.
+  * The **Leave this site quickly** link at the bottom of every page opens
+    a weather website.
+
+  You do not have to face this alone: court self-help staff and advocates
+  can sit with you while you do this.
+continue button field: intro_seen
+---
+# --- 3. Eligibility (easy, factual) ------------------------------------------
+id: relationship
+section: basics
+progress: 18
+question: |
+  How do you know the person you need protection from?
+subquestion: |
+  A domestic violence protective order is available when the {respondent}
+  is a household or family member. Check every description that fits.
+fields:
+  - no label: relationship
+    datatype: checkboxes
+    choices:
+      - We are or were married: married
+      - We have a child together: shared_child
+      - We live together or used to: cohabitants
+      - We are dating or used to date: dating
+      - We are related by blood or marriage: family
+      - None of these fit: none_fit
+    none of the above: false
+    minlength: 1
+validation code: |
+  if relationship['none_fit'] and any(relationship[k] for k in ['married', 'shared_child', 'cohabitants', 'dating', 'family']):
+    validation_error("Please either choose the descriptions that fit or 'None of these fit', not both.", field='relationship')
+---
+code: |
+  qualifies = any(relationship[k] for k in ['married', 'shared_child', 'cohabitants', 'dating', 'family'])
+---
+event: no_qualifying_relationship
+section: basics
+question: |
+  A different kind of order may fit better.
+subquestion: |
+  Domestic violence protective orders cover household and family
+  relationships. Based on your answers, a **stalking or sexual assault
+  protective order** (AS 18.65.850) may be the right tool instead — the
+  court self-help center can point you to that form.
+
+  You deserve to be safe no matter what your relationship is.
+buttons:
+  - Exit: exit
+  - Start over: restart
+---
+# --- 4. Confidentiality BEFORE any address is collected ----------------------
+id: confidentiality
+section: basics
+progress: 25
+question: |
+  Would you like to keep your address confidential?
+subquestion: |
+  You can ask the court to keep your home address, phone, and email off
+  the papers the {respondent} sees. If you say yes, this interview will
+  not put your address on the petition — you would list it on a separate
+  confidential form (DV-128) instead.
+fields:
+  - Keep my contact information confidential: keep_address_confidential
+    datatype: yesnoradio
+continue button field: confidentiality_choice_done
+---
+# --- 5. About you (gentle, minimal) ------------------------------------------
+id: petitioner info
+section: people
+progress: 33
+question: |
+  A little about you
+fields:
+  - Your first name: petitioner.name.first
+  - Your middle name: petitioner.name.middle
+    required: false
+  - Your last name: petitioner.name.last
+  - Other names you have used: petitioner_aliases
+    required: false
+    help: |
+      Nicknames or previous names help the court and law enforcement
+      match records correctly.
+  - Your mailing address: petitioner_mailing_address
+    datatype: area
+    rows: 2
+    show if:
+      variable: keep_address_confidential
+      is: false
+  - A safe phone number: petitioner_phone
+    required: false
+    show if:
+      variable: keep_address_confidential
+      is: false
+  - Email: petitioner_email
+    datatype: email
+    required: false
+    show if:
+      variable: keep_address_confidential
+      is: false
+continue button field: petitioner_info_done
+---
+# --- 6. About the respondent --------------------------------------------------
+id: respondent info
+section: people
+progress: 42
+question: |
+  About the person you need protection from
+subquestion: |
+  Answer what you can. "I don't know" is always an acceptable answer —
+  leave anything blank that you are not sure of.
+fields:
+  - Their first name: respondent.name.first
+  - Their last name: respondent.name.last
+  - Nicknames or other names: respondent_aliases
+    required: false
+  - Their address, if you know it: respondent_address
+    datatype: area
+    rows: 2
+    required: false
+  - Where they work, if you know: respondent_employer
+    required: false
+  - Do they know where you live?: respondent_knows_address
+    input type: radio
+    choices:
+      - "Yes": knows
+      - "No": does_not_know
+      - I'm not sure: unsure
+continue button field: respondent_info_done
+---
+# --- 7. Children --------------------------------------------------------------
+id: any children
+section: children
+progress: 50
+question: |
+  Do any children live with you?
+yesno: children_in_home
+---
+id: request custody
+section: children
+question: |
+  Would you like the order to include temporary custody of your children?
+subquestion: |
+  A protective order can give you temporary physical custody while the
+  order lasts. You can say no now and ask the court later.
+yesno: request_custody
+if: children_in_home
+---
+code: |
+  if not children_in_home:
+    request_custody = False
+  if request_custody:
+    children.gather()
+  children_info_done = True
+---
+question: |
+  Are there any other children to include?
+yesno: children.there_is_another
+---
+generic object: Individual
+question: |
+  Tell us about this child
+fields:
+  - First name: x.name.first
+  - Last name: x.name.last
+  - Date of birth: x.birthdate
+    datatype: date
+  - Your relationship to this child: x.relationship_to_petitioner
+    hint: e.g. mother, stepfather
+sets: x.complete
+---
+# --- 8. The hardest questions, late, with consent-based framing --------------
+id: incident
+section: incident
+progress: 62
+question: |
+  In your own words, what happened?
+subquestion: |
+  Take the time and space you need. Describe the most recent incident —
+  what happened, roughly when and where, and whether children saw or
+  heard it.
+
+  Share what you are comfortable sharing. Short is fine. You can also
+  save this page and come back to it.
+fields:
+  - no label: incident_description
+    datatype: area
+    rows: 8
+  - When did this happen?: incident_date
+    hint: A date or your best estimate, like "around March 2026"
+  - Was a weapon involved or threatened?: weapon_involved
+    datatype: yesnoradio
+  - Tell us about the weapon, only if you can: weapon_description
+    datatype: area
+    rows: 2
+    required: false
+    show if:
+      variable: weapon_involved
+      is: true
+  - Were you injured?: injury_occurred
+    datatype: yesnoradio
+  - Has this person hurt or threatened you before?: prior_incidents
+    datatype: yesnoradio
+  - Anything about earlier incidents you want the judge to know: prior_incidents_description
+    datatype: area
+    rows: 4
+    required: false
+    show if:
+      variable: prior_incidents
+      is: true
+continue button field: incident_described
+help:
+  label: Why we ask
+  content: |
+    The judge can only consider what is in the petition. Details like
+    dates, places, weapons, and injuries help the judge understand the
+    danger — but an imperfect memory is normal and expected, and you can
+    testify to more at the hearing.
+---
+# --- 9. Protections requested (checkboxes mirror DV-100 sections 5 and 6) ----
+id: protections
+section: protections
+progress: 75
+question: |
+  What protections would help you feel safe?
+subquestion: |
+  Check everything you want. Asking costs nothing, and the judge decides
+  what to order.
+fields:
+  - Order them not to threaten or hurt me: p_no_violence
+    datatype: yesno
+    default: true
+  - Order them not to contact me at all: p_no_contact
+    datatype: yesno
+  - Make them move out of our home: p_vacate
+    datatype: yesno
+  - Keep them away from my home, school, or job: p_stay_away
+    datatype: yesno
+  - Give me temporary use of the home, vehicle, or essential items: p_possession
+    datatype: yesno
+  - Order them not to have firearms or other deadly weapons: p_no_weapons
+    datatype: yesno
+  - Order them into a rehabilitation or treatment program: p_treatment
+    datatype: yesno
+  - Something else: p_other
+    datatype: yesno
+  - Tell us what else would help: p_other_description
+    datatype: area
+    rows: 3
+    show if:
+      variable: p_other
+      is: true
+---
+id: order type
+section: protections
+progress: 82
+question: |
+  Which orders are you asking for?
+subquestion: |
+  Most people ask for both: an {ex parte} order for protection today, and
+  a long-term order (up to one year) after a hearing.
+field: order_type
+choices:
+  - Both an ex parte order and a long-term order: both
+  - Only the 20-day ex parte order: ex_parte
+  - Only the long-term order: long_term
+---
+code: |
+  protections_chosen = defined('order_type') and defined('p_no_violence')
+---
+# --- 10. Review before anything is final --------------------------------------
+id: review
+section: finish
+progress: 90
+question: |
+  Look everything over — you are in control of what the court sees.
+review:
+  - Edit what happened: incident_description
+  - Edit your information: petitioner.name.first
+  - Edit their information: respondent.name.first
+  - Edit protections: p_no_contact
+continue button field: review_seen
+---
+# --- 11. Assemble the petition -------------------------------------------------
+id: petition screen
+event: petition_screen
+section: finish
+progress: 100
+question: |
+  Your petition is ready, ${ petitioner.name.first }.
+subquestion: |
+  Print it, review it once more, and file it with the clerk of court —
+  in person, by mail, or through TrueFiling. Remember to also complete
+  the confidential law enforcement sheet (DV-127)
+  % if keep_address_confidential:
+  and the confidential address form (DV-128)
+  % endif
+  before filing.
+
+  You have done something hard today. Court self-help staff can walk you
+  through the filing and the hearing.
+attachment:
+  name: Petition for Domestic Violence Protective Order
+  filename: protective_order_petition
+  description: Draft petition modeled on Alaska form DV-100.
+  valid formats:
+    - pdf
+    - docx
+  content: |
+    # PETITION FOR DOMESTIC VIOLENCE PROTECTIVE ORDER
+
+    (Modeled on Alaska form DV-100; AS 18.66.100–.990)
+
+    **Petitioner:** ${ petitioner }
+    % if not keep_address_confidential:
+    **Address:** ${ petitioner_mailing_address }
+    % else:
+    **Address:** *Provided on confidential form DV-128*
+    % endif
+
+    **Respondent:** ${ respondent }
+    ${ respondent_address if defined('respondent_address') and respondent_address else 'Address unknown' }
+
+    ## 1. Orders requested
+
+    ${ 'An ex parte 20-day protective order and a long-term protective order.' if order_type == 'both' else ('A 20-day ex parte protective order.' if order_type == 'ex_parte' else 'A long-term protective order.') }
+
+    ## 2. Relationship of the parties
+
+    % for key in ['married', 'shared_child', 'cohabitants', 'dating', 'family']:
+    % if relationship[key]:
+    * ${ key.replace('_', ' ').capitalize() }
+    % endif
+    % endfor
+
+    ## 3. Description of domestic violence
+
+    ${ incident_description }
+
+    **When:** ${ incident_date }.
+    **Weapon involved:** ${ 'Yes — ' + weapon_description if weapon_involved and defined('weapon_description') and weapon_description else ('Yes' if weapon_involved else 'No') }.
+    **Injury:** ${ 'Yes' if injury_occurred else 'No' }.
+    **Prior incidents:** ${ 'Yes — ' + prior_incidents_description if prior_incidents and defined('prior_incidents_description') and prior_incidents_description else ('Yes' if prior_incidents else 'No') }.
+
+    ## 4. Protections requested
+
+    % if p_no_violence:
+    * No threats, violence, stalking, or harassment
+    % endif
+    % if p_no_contact:
+    * No contact, direct or indirect
+    % endif
+    % if p_vacate:
+    * Respondent must vacate the shared residence
+    % endif
+    % if p_stay_away:
+    * Stay away from petitioner's home, school, and workplace
+    % endif
+    % if p_possession:
+    * Temporary possession of residence, vehicle, and essential personal items
+    % endif
+    % if p_no_weapons:
+    * No possession of firearms or other deadly weapons
+    % endif
+    % if p_treatment:
+    * Respondent to complete a rehabilitation or treatment program
+    % endif
+    % if p_other:
+    * ${ p_other_description }
+    % endif
+
+    % if request_custody:
+    ## 5. Children
+
+    Petitioner requests temporary physical custody of:
+
+    % for child in children:
+    * ${ child } — born ${ child.birthdate }, petitioner's ${ child.relationship_to_petitioner }
+    % endfor
+    % endif
+
+    I certify under penalty of perjury that the statements above are true.
+
+    Date: ${ today() }
+
+    Signature: ${ petitioner_signature }
+allow emailing: false
+---
+question: |
+  Please sign your petition.
+subquestion: |
+  Sign with your finger or mouse. Your signature confirms the petition is
+  true to the best of your knowledge.
+signature: petitioner_signature
+under: |
+  ${ petitioner }

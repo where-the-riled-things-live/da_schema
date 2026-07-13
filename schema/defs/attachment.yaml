@@ -1,0 +1,200 @@
+# ---------------------------------------------------------------------------
+# attachment.yaml — definitions for assembled documents
+#
+# Covers the `attachment:` / `attachments:` specification.
+# Reference: https://docassemble.org/docs/documents.html
+#
+# Value-kind rule: no bare `type: string` — string values reference a kind
+# definition from common.yaml.
+# ---------------------------------------------------------------------------
+
+attachmentSpec:
+  title: Attachment specification
+  description: >-
+    Describes one document to assemble. Provide document content via exactly
+    one of `content`, `content file`, `docx template file`, or
+    `pdf template file`.
+  type: object
+  properties:
+    # ---- identification -------------------------------------------------
+    name:
+      description: Display name of the document.
+      $ref: "#/$defs/makoText"
+    filename:
+      description: Base filename (without extension) used for downloads.
+      $ref: "#/$defs/makoText"
+    description:
+      description: User-facing description shown with the document.
+      $ref: "#/$defs/markdownText"
+    variable name:
+      description: Variable in which to store the assembled document (a DAFileCollection).
+      $ref: "#/$defs/variableName"
+    # ---- content sources -------------------------------------------------
+    content:
+      description: Content of the document (Markdown + Mako).
+      $ref: "#/$defs/markdownText"
+    content file:
+      description: >-
+        Markdown template file(s) to use as content, or a dictionary with
+        `code` (a Python expression producing the file reference).
+      oneOf:
+        - $ref: "#/$defs/filePathList"
+        - type: object
+    docx template file:
+      description: >-
+        DOCX template (Jinja2 syntax) to fill, or a dictionary with `code`
+        (a Python expression producing the file reference).
+      oneOf:
+        - $ref: "#/$defs/filePathList"
+        - type: object
+    pdf template file:
+      description: >-
+        Fillable PDF form to fill, or a dictionary with `code` (a Python
+        expression producing the file reference).
+      oneOf:
+        - $ref: "#/$defs/filePathList"
+        - type: object
+    # ---- supplying field values -----------------------------------------
+    fields:
+      description: >-
+        For PDF templates — mapping of form field names to values (list of
+        single-entry dicts, or one dict). Values are Mako text.
+      type: [object, array]
+    field variables:
+      description: Interview variables passed through to the template by name.
+      type: array
+      items:
+        $ref: "#/$defs/variableName"
+    raw field variables:
+      description: Variables passed to a DOCX template without conversion to text.
+      type: array
+      items:
+        $ref: "#/$defs/variableName"
+    field code:
+      description: >-
+        Python expressions evaluated to supply template values (list of
+        `field name: expression` dicts, or one dict).
+      type: [array, object]
+    code:
+      description: Python expression returning a dictionary of field values.
+      $ref: "#/$defs/pythonExpression"
+    # ---- output formats ---------------------------------------------------
+    valid formats:
+      description: Output formats offered to the user.
+      type: array
+      items:
+        type: string
+        enum: [pdf, docx, rtf, md, html, tex, raw, "rtf to docx", "*"]
+    pdf/a:
+      description: Produce an archival PDF/A file.
+      $ref: "#/$defs/booleanOrExpression"
+    tagged pdf:
+      description: Produce a tagged (accessible) PDF.
+      $ref: "#/$defs/booleanOrExpression"
+    editable:
+      description: Leave PDF form fields editable after filling.
+      $ref: "#/$defs/booleanOrExpression"
+    pdftk:
+      description: Use pdftk instead of the default library to fill PDF fields.
+      type: boolean
+    rendering font:
+      description: Font file used when flattening text onto a non-editable PDF.
+      $ref: "#/$defs/filePath"
+    password:
+      description: Password protecting the resulting PDF (literal text).
+      $ref: "#/$defs/plainText"
+    owner password:
+      description: Owner password for the resulting PDF (literal text).
+      $ref: "#/$defs/plainText"
+    persistent:
+      description: Keep the assembled file after the session is deleted.
+      $ref: "#/$defs/booleanOrExpression"
+    private:
+      description: Restrict access to the assembled file.
+      $ref: "#/$defs/booleanOrExpression"
+    allow privileges:
+      description: >-
+        Privilege levels allowed to access the assembled file: a list of
+        privilege names, or a Python expression producing one.
+      oneOf:
+        - $ref: "#/$defs/pythonExpression"
+        - type: array
+          items:
+            $ref: "#/$defs/plainText"
+    allow users:
+      description: >-
+        Users allowed to access the assembled file: a list of user
+        identifiers, or a Python expression producing one.
+      oneOf:
+        - $ref: "#/$defs/pythonExpression"
+        - type: array
+          items:
+            oneOf:
+              - $ref: "#/$defs/plainText"
+              - type: integer
+    # ---- styling ----------------------------------------------------------
+    metadata:
+      description: Pandoc metadata controlling PDF/RTF appearance (fonts, margins, headers, …).
+      type: object
+    initial yaml:
+      description: YAML file(s) providing default Pandoc metadata.
+      $ref: "#/$defs/filePathList"
+    additional yaml:
+      description: YAML file(s) providing supplementary Pandoc metadata.
+      $ref: "#/$defs/filePathList"
+    template file:
+      description: Custom LaTeX template used for PDF conversion.
+      $ref: "#/$defs/filePath"
+    rtf template file:
+      description: Custom template used for RTF conversion.
+      $ref: "#/$defs/filePath"
+    docx reference file:
+      description: Reference DOCX supplying styles for DOCX conversion.
+      $ref: "#/$defs/filePath"
+    hyperlink style:
+      description: Character style applied to hyperlinks in a DOCX template (literal style name).
+      $ref: "#/$defs/plainText"
+    # ---- behavior ---------------------------------------------------------
+    update references:
+      description: Update tables of contents / cross-references in the DOCX output.
+      $ref: "#/$defs/booleanOrExpression"
+    skip undefined:
+      description: Leave blanks for undefined variables instead of raising errors.
+      $ref: "#/$defs/booleanOrExpression"
+    redact:
+      description: Apply redaction to the document (used with the `redact()` function).
+      $ref: "#/$defs/booleanOrExpression"
+    language:
+      description: Language used when assembling this document.
+      $ref: "#/$defs/languageCode"
+    decimal places:
+      description: Decimal precision for numeric values passed to the template.
+      type: integer
+    orientation:
+      description: Page orientation for content-based documents (`landscape`).
+      $ref: "#/$defs/plainText"
+    usedefs:
+      description: Name(s) of Mako `def` blocks made available inside the content.
+      oneOf:
+        - $ref: "#/$defs/identifier"
+        - type: array
+          items:
+            $ref: "#/$defs/identifier"
+  additionalProperties: false
+  anyOf:
+    - required: [content]
+    - required: [content file]
+    - required: [docx template file]
+    - required: [pdf template file]
+
+attachmentsSpec:
+  title: Attachments
+  description: >-
+    One or more documents to assemble: a single attachment specification or
+    a list of them. (To generate the list with Python, use the
+    `attachment code` key instead.)
+  oneOf:
+    - $ref: "#/$defs/attachmentSpec"
+    - type: array
+      items:
+        $ref: "#/$defs/attachmentSpec"

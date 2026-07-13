@@ -1,0 +1,16 @@
+{
+  // Requires the "YAML" extension by Red Hat (redhat.vscode-yaml).
+  // Gives live validation + autocomplete for docassemble interview files.
+  // yaml-language-server applies the schema to EACH document in a
+  // multi-document stream, which matches docassemble's block structure.
+  "yaml.schemas": {
+    "./dist/docassemble-block.schema.json": [
+      "examples/**/*.yml",
+      "interviews/**/*.yml",
+      "**/questions/**/*.yml"
+    ]
+  },
+  "yaml.validate": true,
+  "yaml.hover": true,
+  "yaml.completion": true
+}

@@ -1,0 +1,47 @@
+# Every block in this file contains a deliberate mistake.
+# Used by `validate.py --self-test`, which expects errors here.
+#
+# Mistake 1: misspelled key ("subquestion" as "sub question")
+question: Do you like apples?
+sub question: Apples are a fruit.
+yesno: likes_apples
+---
+# Mistake 2: block with only modifiers — nothing defines its purpose
+id: orphan block
+section: fruit
+---
+# Mistake 3: bad datatype value
+question: How many?
+fields:
+  - Count: apple_count
+    datatype: integr
+---
+# Mistake 4: table without rows/columns
+table: fruit_table
+---
+# Mistake 5: template without content or content file
+template: closing_paragraph
+subject: Closing
+---
+# Mistake 6: attachment with no content source
+question: Your document
+attachment:
+  name: Letter
+  filename: letter
+---
+# Mistake 7: metadata exit link with an illegal value
+metadata:
+  title: Broken
+  exit link: quit
+---
+# Mistake 8: data block without variable name
+data:
+  apples: red
+---
+# Mistake 9: progress is not a number
+question: Almost done
+continue button field: almost_done
+progress: high
+---
+# Mistake 10: def without mako
+def: my_defs

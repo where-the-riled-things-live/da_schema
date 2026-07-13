@@ -1,0 +1,82 @@
+# A small but complete docassemble interview exercising the common block
+# types: metadata, objects, code, several question styles, and an ending.
+metadata:
+  title: Fruit Preferences
+  short title: Fruit
+  description: A demonstration interview about fruit.
+  authors:
+    - name: Example Author
+      organization: Example Organization
+  revision_date: 2026-07-13
+---
+objects:
+  - user: Individual
+---
+include:
+  - shared-questions.yml
+---
+features:
+  progress bar: true
+  navigation: true
+  question back button: true
+---
+sections:
+  - intro: Introduction
+  - fruit: Fruit
+  - conclusion: Wrapping up
+---
+mandatory: true
+code: |
+  intro_seen
+  favorite_fruit
+  if likes_apples:
+      apple_count
+  final_screen
+---
+id: intro
+section: intro
+question: |
+  Welcome to the fruit interview
+subquestion: |
+  We will ask you a few questions about **fruit**.
+continue button field: intro_seen
+progress: 10
+---
+id: favorite fruit
+section: fruit
+question: What is your favorite fruit?
+fields:
+  - Fruit: favorite_fruit
+    datatype: text
+    required: true
+    hint: e.g. mango
+  - Why do you like it?: fruit_reason
+    datatype: area
+    rows: 3
+    required: false
+---
+id: likes apples
+section: fruit
+question: Do you like apples?
+yesno: likes_apples
+---
+id: apple count
+section: fruit
+question: How many apples do you eat per week?
+fields:
+  - Apples per week: apple_count
+    datatype: integer
+    min: 0
+    max: 100
+---
+id: final screen
+event: final_screen
+section: conclusion
+question: Thank you, ${ user.name.first }!
+subquestion: |
+  Your favorite fruit is ${ favorite_fruit }.
+progress: 100
+mandatory: false
+buttons:
+  - Exit: exit
+  - Restart: restart

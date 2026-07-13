@@ -1,0 +1,332 @@
+# ---------------------------------------------------------------------------
+# common.yaml — shared building-block definitions
+#
+# Every entry in this file becomes a member of `$defs` in the bundled schema
+# and is referenced elsewhere as `#/$defs/<name>`.
+#
+# VALUE KINDS ---------------------------------------------------------------
+# JSON Schema's `type: string` says nothing about what the string MEANS, so
+# every string-valued definition here carries an `x-da-kind` annotation
+# naming its content kind. No property elsewhere in the schema may use a
+# bare `type: string` — it must reference one of these definitions instead.
+#
+#   x-da-kind          meaning
+#   ─────────────────  ────────────────────────────────────────────────────
+#   markdown-mako      rendered as Markdown, Mako executed (${…}, % if …)
+#   mako-text          inline text, Mako executed, no block-level Markdown
+#   plain-text         literal text — nothing is executed or rendered
+#   python-code        Python statements, executed by the interview
+#   python-expression  a single Python expression, evaluated
+#   variable-name      the name of an interview variable
+#   identifier         an internal name (block id, analytics id, …)
+#   action-name        the name of an action/event to invoke
+#   module-name        a Python module (dotted) name
+#   class-name         a Python class name
+#   file-path          a file in the package, package:path, or URL
+#   url                a URL (Mako is executed here)
+#   html               raw HTML inserted into the page
+#   javascript         JavaScript source executed in the browser
+#   css-classes        space-separated CSS class name(s)
+#   icon-name          a decoration/Font Awesome image name
+#   bootstrap-color    a Bootstrap color keyword (primary, danger, …)
+#   mime-type          a MIME content type
+#   language-code      an ISO-639 language code
+#
+# `x-da-kind` is a documentation annotation: JSON Schema validators and
+# yaml-language-server ignore unknown keywords, but tools/gen_docs.py
+# surfaces it, and future tooling (e.g. a Mako/Python syntax checker)
+# can dispatch on it.
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Text kinds
+# ---------------------------------------------------------------------------
+markdownText:
+  title: Markdown + Mako text
+  x-da-kind: markdown-mako
+  description: >-
+    Text shown to the user. Rendered as Markdown, and Mako templating is
+    executed first (`${ variable }`, `% if … / % endif`).
+  type: string
+
+makoText:
+  title: Mako-interpolated text
+  x-da-kind: mako-text
+  description: >-
+    Short inline text (a label, name, or title) in which Mako templating
+    (`${ variable }`) is executed, but which is not a block of Markdown.
+  type: string
+
+plainText:
+  title: Plain text
+  x-da-kind: plain-text
+  description: Literal text. No Mako, Python, or Markdown processing occurs.
+  type: string
+
+# ---------------------------------------------------------------------------
+# Python kinds
+# ---------------------------------------------------------------------------
+pythonCode:
+  title: Python code
+  x-da-kind: python-code
+  description: >-
+    One or more lines of Python statements executed in the interview's
+    namespace. Usually written as a YAML literal block scalar (`code: |`).
+  type: string
+
+pythonExpression:
+  title: Python expression
+  x-da-kind: python-expression
+  description: A single Python expression evaluated in the interview's namespace.
+  type: string
+
+booleanOrExpression:
+  title: Boolean or Python expression
+  x-da-kind: python-expression
+  description: >-
+    Either a literal true/false, or a string containing a Python expression
+    that is evaluated at runtime to produce the boolean.
+  type: [boolean, string]
+
+variableName:
+  title: Variable name
+  x-da-kind: variable-name
+  description: >-
+    The name of an interview variable, e.g. `user.name.first` or
+    `favorite_fruit`. Dots and bracket indices are allowed.
+  type: string
+  pattern: "^[A-Za-z_][A-Za-z0-9_]*([.\\[][^\\n]*)?$"
+
+variableNameList:
+  title: Variable name or list of variable names
+  oneOf:
+    - $ref: "#/$defs/variableName"
+    - type: array
+      items:
+        $ref: "#/$defs/variableName"
+
+# ---------------------------------------------------------------------------
+# Name / identifier kinds
+# ---------------------------------------------------------------------------
+identifier:
+  title: Identifier
+  x-da-kind: identifier
+  description: >-
+    An internal name (such as a block `id` or analytics id). Plain text;
+    nothing is executed.
+  type: string
+
+actionName:
+  title: Action name
+  x-da-kind: action-name
+  description: >-
+    The name of an action or event to invoke (matched against `event`
+    blocks or url_action targets).
+  type: string
+
+moduleName:
+  title: Python module name
+  x-da-kind: module-name
+  description: >-
+    A Python module name, e.g. `docassemble.base.util` or a relative name
+    like `.custom_functions` for a module in the same package.
+  type: string
+
+className:
+  title: Python class name
+  x-da-kind: class-name
+  description: >-
+    The name of a Python class available in the interview's namespace,
+    e.g. `Individual` or `DAList`.
+  type: string
+
+# ---------------------------------------------------------------------------
+# Web content kinds
+# ---------------------------------------------------------------------------
+htmlText:
+  title: Raw HTML
+  x-da-kind: html
+  description: Raw HTML inserted into the page. Not escaped; no Mako is executed.
+  type: string
+
+javascriptText:
+  title: JavaScript
+  x-da-kind: javascript
+  description: JavaScript source executed in the user's browser.
+  type: string
+
+cssClasses:
+  title: CSS class(es)
+  x-da-kind: css-classes
+  description: One or more space-separated CSS class names.
+  type: string
+
+urlText:
+  title: URL
+  x-da-kind: url
+  description: A URL. Mako templating (`${ … }`) is executed.
+  type: string
+
+iconName:
+  title: Icon name
+  x-da-kind: icon-name
+  description: >-
+    The name of a decoration image (defined in an `images`/`image sets`
+    block) or a Font Awesome icon name.
+  type: string
+
+bootstrapColor:
+  title: Bootstrap color
+  x-da-kind: bootstrap-color
+  description: >-
+    A Bootstrap color keyword such as `primary`, `secondary`, `success`,
+    `danger`, `warning`, `info`, `light`, `dark`, or `link` (custom themes
+    may define others).
+  type: string
+
+mimeType:
+  title: MIME type
+  x-da-kind: mime-type
+  description: A MIME content type, e.g. `application/json`.
+  type: string
+
+# ---------------------------------------------------------------------------
+# Files and languages
+# ---------------------------------------------------------------------------
+filePath:
+  title: File reference
+  x-da-kind: file-path
+  description: >-
+    A file in the current package's `data` folders, or a reference into
+    another package such as `docassemble.demo:data/templates/letter.md`,
+    or a URL.
+  type: string
+
+filePathList:
+  title: File reference or list of file references
+  oneOf:
+    - $ref: "#/$defs/filePath"
+    - type: array
+      items:
+        $ref: "#/$defs/filePath"
+
+languageCode:
+  title: Language code
+  x-da-kind: language-code
+  description: A two-character ISO-639-1 language code, e.g. `en`, `es`, `fr`.
+  type: string
+  pattern: "^[a-z]{2,3}(-[A-Za-z0-9]+)?$"
+
+stringOrStringList:
+  title: Plain text or list of plain text
+  oneOf:
+    - $ref: "#/$defs/plainText"
+    - type: array
+      items:
+        $ref: "#/$defs/plainText"
+
+# ---------------------------------------------------------------------------
+# Composite shapes
+# ---------------------------------------------------------------------------
+termsSpec:
+  title: Terms definition
+  description: >-
+    Vocabulary definitions. Either a dictionary mapping each term to its
+    definition, or a list of single-entry dictionaries (optionally with
+    `phrases` and `definition` keys for multi-phrase terms). Definitions
+    are Markdown + Mako.
+  oneOf:
+    - type: object
+      additionalProperties:
+        $ref: "#/$defs/markdownText"
+    - type: array
+      items:
+        type: object
+
+actionButton:
+  title: Action button
+  description: An extra button shown on the screen that runs an action or opens a URL.
+  type: object
+  properties:
+    label:
+      description: Text of the button.
+      $ref: "#/$defs/makoText"
+    action:
+      description: Name of the action/event to run, or a URL when used with `new window`.
+      $ref: "#/$defs/actionName"
+    url:
+      description: URL the button should open (alternative to `action`).
+      $ref: "#/$defs/urlText"
+    arguments:
+      description: Dictionary of arguments passed to the action.
+      type: object
+    color:
+      description: Color of the button.
+      $ref: "#/$defs/bootstrapColor"
+    icon:
+      description: Icon shown in the button.
+      $ref: "#/$defs/iconName"
+    placement:
+      description: Where the button appears on the screen.
+      $ref: "#/$defs/plainText"
+    new window:
+      description: >-
+        Whether the target opens in a new browser tab/window (boolean, or a
+        literal window target name).
+      oneOf:
+        - type: boolean
+        - $ref: "#/$defs/plainText"
+    show if:
+      description: Python expression controlling whether the button is shown.
+      $ref: "#/$defs/pythonExpression"
+    forget prior:
+      description: If true, the action starts with a fresh action stack.
+      type: boolean
+  required: [label]
+  additionalProperties: false
+
+actionButtons:
+  title: Action buttons
+  description: >-
+    List of extra buttons, or a Python expression (string) that returns
+    such a list.
+  oneOf:
+    - type: array
+      items:
+        $ref: "#/$defs/actionButton"
+    - $ref: "#/$defs/pythonExpression"
+
+helpSpec:
+  title: Help specification
+  description: >-
+    Contents of the Help tab. Either Markdown + Mako text, or a dictionary
+    with `label`, `heading`, `content`, `audio`, and/or `video`.
+  oneOf:
+    - $ref: "#/$defs/markdownText"
+    - type: object
+      properties:
+        label:
+          description: Custom label for the Help tab button.
+          $ref: "#/$defs/makoText"
+        heading:
+          description: Heading shown above the help content.
+          $ref: "#/$defs/makoText"
+        content:
+          $ref: "#/$defs/markdownText"
+        audio:
+          $ref: "#/$defs/filePathList"
+        video:
+          $ref: "#/$defs/filePathList"
+      additionalProperties: false
+
+screenPartText:
+  title: Screen part text
+  description: >-
+    Markdown + Mako text for a screen region (`pre`, `post`, `under`,
+    `right`, `submit`, `footer`, …). A dictionary may be used to provide
+    per-language versions keyed by language code.
+  oneOf:
+    - $ref: "#/$defs/markdownText"
+    - type: object
+      additionalProperties:
+        $ref: "#/$defs/markdownText"

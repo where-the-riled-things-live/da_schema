@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# question.yaml — definitions specific to question blocks
+#
+# Covers buttons/choices at the question level and `review` blocks.
+# References: https://docassemble.org/docs/questions.html
+#             https://docassemble.org/docs/fields.html#review
+#
+# Value-kind rule: no bare `type: string` — string values reference a kind
+# definition from common.yaml.
+# ---------------------------------------------------------------------------
+
+questionChoices:
+  title: Question-level choices/buttons
+  description: >-
+    Options offered for a multiple-choice question (used with `field:`), or
+    special buttons such as `Exit: exit` / `Restart: restart`. Items may be
+    plain labels (Mako executed), `label: value` dictionaries, or
+    dictionaries with keys like `label`, `value`, `image`, `help`,
+    `default`, `show if`, and `code` for computed lists. Giving a Python
+    expression (string) instead of a list generates the options at runtime.
+  oneOf:
+    - type: array
+      items:
+        oneOf:
+          - $ref: "#/$defs/makoText"
+          - type: object
+    - $ref: "#/$defs/pythonExpression"
+
+reviewItem:
+  title: Review item
+  description: >-
+    One entry on an answer-review screen. Common shapes: `Edit Label:
+    variable_name` (label is Mako text, value is a variable name), or a
+    dictionary with keys such as `Edit`/`Revisit` (label), `button`
+    (Markdown + Mako for the button area), `fields`, `note`, `html`,
+    `show if`, `action`, `recompute`, `set`, and `undefine`.
+  type: object
+
+reviewSpec:
+  title: Review specification
+  description: List of review items shown on a review-your-answers screen.
+  type: array
+  items:
+    $ref: "#/$defs/reviewItem"

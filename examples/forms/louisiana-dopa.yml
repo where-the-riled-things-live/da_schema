@@ -1,0 +1,355 @@
+# ===========================================================================
+# louisiana-dopa.yml
+#
+# Example interview for a Louisiana Delegation of Parental Authority —
+# formally "Provisional Custody by Mandate" (La. R.S. 9:951–954): a parent
+# authorizes a trusted adult (the mandatary) to care for and make
+# decisions for a minor child for up to one year.
+#
+# ILLUSTRATIVE EXAMPLE ONLY — not legal advice and not an official form.
+# Modeled on the statutory form in R.S. 9:954 to demonstrate this schema.
+#
+# User-kindness notes:
+#   * The notarization requirement (notary + two witnesses, everyone
+#     signing together) is explained UP FRONT, so nobody finishes the
+#     interview and only then learns they must gather four people.
+#   * The one-year statutory limit is enforced with a friendly
+#     `validation code` message instead of a silent failure.
+#   * Statutory exclusions (marriage, adoption, abortion, sterilization)
+#     are stated plainly so expectations are correct.
+# ===========================================================================
+metadata:
+  title: Delegation of Parental Authority (Louisiana)
+  short title: Provisional Custody
+  description: >-
+    Prepares a Louisiana Provisional Custody by Mandate under
+    La. R.S. 9:951–954, delegating temporary care of a child to a
+    trusted adult.
+---
+features:
+  progress bar: true
+  navigation: true
+  question back button: true
+---
+sections:
+  - start: Getting started
+  - parents: Parents
+  - caregiver: Caregiver
+  - kids: Children
+  - powers: Powers and dates
+  - finish: Review and sign
+---
+terms:
+  mandatary: The trusted adult you are giving temporary authority to.
+  authentic act: >-
+    A document signed before a Louisiana notary and two witnesses, all
+    present at the same time.
+---
+objects:
+  - mandatary: Individual
+  - kids: DAList.using(object_type=Individual, complete_attribute='complete')
+---
+mandatory: true
+code: |
+  intro_seen
+  custody_situation
+  first_parent_done
+  if both_parents_required:
+    second_parent_done
+  mandatary_done
+  kids.gather()
+  powers_done
+  dates_done
+  review_seen
+  document_screen
+---
+# --- Orientation: requirements first, no surprises at the end -----------------
+id: intro
+section: start
+progress: 5
+question: |
+  What this document does — and what you will need
+subquestion: |
+  A **Provisional Custody by Mandate** lets you authorize a trusted adult
+  (the {mandatary}) to care for your child and make everyday decisions —
+  school, medical care, daily welfare — for **up to one year**
+  (La. R.S. 9:951–954).
+
+  Good to know before you start:
+
+  * **It must be signed as an {authentic act}**: you, the caregiver, two
+    adult witnesses, and a Louisiana notary, all together at signing.
+    Plan for that now.
+  * It does **not** transfer custody or parental rights, and the
+    caregiver can never consent to the child's marriage, adoption,
+    abortion, or sterilization.
+  * You can **revoke it in writing at any time**, and it ends
+    automatically after one year at the latest.
+  * This interview takes about **10–15 minutes**.
+continue button field: intro_seen
+---
+# --- Who must sign ------------------------------------------------------------
+id: custody situation
+section: parents
+progress: 15
+question: |
+  Who has parental authority over the child?
+subquestion: |
+  This determines who must sign the mandate.
+field: custody_situation
+choices:
+  - Both parents, married and living together: married_joint
+  - Both parents share custody after divorce or separation: joint_custody
+  - One parent has sole custody by court order: sole_custody
+  - I am the child's legal guardian, tutor, or custodial grandparent: guardian
+help:
+  content: |
+    If both parents share parental authority, **both must sign**. One
+    signature is enough only with sole custody, a court order limiting
+    the other parent's authority, or legal guardianship
+    (La. R.S. 9:951–952, 9:961).
+---
+code: |
+  both_parents_required = custody_situation in ['married_joint', 'joint_custody']
+---
+id: first parent
+section: parents
+progress: 25
+question: |
+  About you
+fields:
+  - Your first name: parent_one_first_name
+  - Your last name: parent_one_last_name
+  - Your home address: parent_one_address
+    datatype: area
+    rows: 2
+  - Your relationship to the child: parent_one_relationship
+    input type: radio
+    choices:
+      - Mother: mother
+      - Father: father
+      - Legal guardian / tutor: guardian
+      - Grandparent with custody: grandparent
+continue button field: first_parent_done
+---
+id: second parent
+section: parents
+progress: 32
+question: |
+  About the other parent
+subquestion: |
+  Because you share parental authority, the other parent must also sign
+  the mandate before the notary.
+fields:
+  - Their first name: parent_two_first_name
+  - Their last name: parent_two_last_name
+  - Their home address: parent_two_address
+    datatype: area
+    rows: 2
+continue button field: second_parent_done
+---
+# --- The caregiver -------------------------------------------------------------
+id: mandatary
+section: caregiver
+progress: 42
+question: |
+  Who will care for your child?
+subquestion: |
+  The {mandatary} must be an adult (18 or older) you trust — a relative,
+  friend, or community member. They will sign the document too, accepting
+  the responsibility.
+fields:
+  - First name: mandatary.name.first
+  - Last name: mandatary.name.last
+  - Home address: mandatary_address
+    datatype: area
+    rows: 2
+  - Relationship to the child: mandatary_relationship
+    hint: e.g. grandmother, family friend
+  - Is this person at least 18 years old?: mandatary_is_adult
+    datatype: yesnoradio
+continue button field: mandatary_done
+validation code: |
+  if not mandatary_is_adult:
+    validation_error("The caregiver must be at least 18 years old (La. R.S. 9:951).", field='mandatary_is_adult')
+---
+# --- Children -------------------------------------------------------------------
+question: |
+  Would you like to include another child?
+yesno: kids.there_is_another
+---
+generic object: Individual
+question: |
+  Tell us about this child
+fields:
+  - First name: x.name.first
+  - Last name: x.name.last
+  - Date of birth: x.birthdate
+    datatype: date
+sets: x.complete
+section: kids
+---
+# --- Powers ---------------------------------------------------------------------
+id: powers
+section: powers
+progress: 65
+question: |
+  What should ${ mandatary.name.first } be able to do?
+subquestion: |
+  Check each power you want to delegate. Most people check all of them so
+  the caregiver is never stuck in an emergency.
+fields:
+  - Consent to medical, dental, and surgical care: power_medical
+    datatype: yesno
+    default: true
+  - Enroll the child in school and make education decisions: power_school
+    datatype: yesno
+    default: true
+  - Obtain school and medical records: power_records
+    datatype: yesno
+    default: true
+  - Discipline the child reasonably: power_discipline
+    datatype: yesno
+    default: true
+  - Apply for public benefits for the child: power_benefits
+    datatype: yesno
+    default: true
+  - Do anything else necessary for the child's shelter, support, and welfare: power_general
+    datatype: yesno
+    default: true
+continue button field: powers_done
+under: |
+  By law, the caregiver can **never** consent to the child's marriage,
+  adoption, abortion, or sterilization — no matter what is checked.
+---
+# --- Dates, with the statutory limit enforced kindly ---------------------------
+id: dates
+section: powers
+progress: 78
+question: |
+  When should this begin and end?
+subquestion: |
+  Louisiana limits a Provisional Custody by Mandate to **one year**. If
+  you need more time later, you can sign a new one.
+fields:
+  - Start date: start_date
+    datatype: date
+  - End date: end_date
+    datatype: date
+continue button field: dates_done
+validation code: |
+  if end_date <= start_date:
+    validation_error("The end date must come after the start date.", field='end_date')
+  if end_date > start_date.plus(years=1):
+    validation_error("Louisiana law limits this mandate to one year (La. R.S. 9:954). Please pick an end date within one year of the start date.", field='end_date')
+---
+id: parish
+section: powers
+progress: 85
+question: |
+  Where will you sign?
+fields:
+  - Parish where the document will be notarized: parish
+    hint: e.g. Orleans Parish
+---
+# --- Review ---------------------------------------------------------------------
+id: review
+section: finish
+progress: 92
+question: |
+  Check everything before you print
+review:
+  - Edit your information: parent_one_first_name
+  - Edit the caregiver: mandatary.name.first
+  - Edit powers: power_medical
+  - Edit dates: start_date
+continue button field: review_seen
+---
+# --- Assemble -------------------------------------------------------------------
+id: document screen
+event: document_screen
+section: finish
+progress: 100
+question: |
+  Your document is ready.
+subquestion: |
+  Print it — **do not sign it yet**. Bring it, the caregiver, and two
+  adult witnesses to a Louisiana notary, and everyone signs together.
+  Give the caregiver the original and keep a copy with your important
+  papers.
+attachment:
+  name: Provisional Custody by Mandate
+  filename: provisional_custody_by_mandate
+  description: Louisiana delegation of parental authority under R.S. 9:951–954.
+  valid formats:
+    - pdf
+    - docx
+  content: |
+    # PROVISIONAL CUSTODY BY MANDATE
+
+    (La. R.S. 9:951–954)
+
+    **STATE OF LOUISIANA — PARISH OF ${ parish.upper() }**
+
+    BE IT KNOWN, that on this date, before me, the undersigned notary
+    public, and in the presence of the undersigned competent witnesses,
+    personally came and appeared:
+
+    **${ parent_one_first_name } ${ parent_one_last_name }**, ${ parent_one_relationship } of the minor child(ren) named below, residing at ${ parent_one_address }
+    % if both_parents_required:
+    and **${ parent_two_first_name } ${ parent_two_last_name }**, parent of the minor child(ren) named below, residing at ${ parent_two_address }
+    % endif
+    ("Principal(s)"), who declared that they delegate provisional custody
+    of the following minor child(ren):
+
+    % for kid in kids:
+    * **${ kid }**, born ${ kid.birthdate }
+    % endfor
+
+    to **${ mandatary }** ("Mandatary"), ${ mandatary_relationship } of the
+    child(ren), residing at ${ mandatary_address }, granting the Mandatary
+    authority to:
+
+    % if power_medical:
+    1. Consent to and authorize medical care, treatment, or surgery for each child;
+    % endif
+    % if power_school:
+    1. Enroll each child in schools or educational institutions and make education decisions;
+    % endif
+    % if power_records:
+    1. Obtain each child's educational and medical records;
+    % endif
+    % if power_discipline:
+    1. Discipline each child in a reasonable manner;
+    % endif
+    % if power_benefits:
+    1. Apply for and manage public benefits on behalf of each child;
+    % endif
+    % if power_general:
+    1. Do and perform all other acts necessary for the shelter, support, and general welfare of each child.
+    % endif
+
+    This mandate does not authorize consent to the marriage, adoption,
+    abortion, or sterilization of any child.
+
+    This Provisional Custody by Mandate is effective from
+    **${ start_date }** and will continue until **${ end_date }** or one
+    year from the date of execution, whichever is shorter, unless earlier
+    revoked in writing.
+
+    Signed at ______________________, ${ parish }, Louisiana, on
+    ____________________.
+
+    | | |
+    |---|---|
+    | Principal: ${ parent_one_first_name } ${ parent_one_last_name } | _________________________ |
+    % if both_parents_required:
+    | Principal: ${ parent_two_first_name } ${ parent_two_last_name } | _________________________ |
+    % endif
+    | Mandatary: ${ mandatary } | _________________________ |
+    | Witness | _________________________ |
+    | Witness | _________________________ |
+    | Notary Public | _________________________ |
+buttons:
+  - Exit: exit
+  - Start over: restart

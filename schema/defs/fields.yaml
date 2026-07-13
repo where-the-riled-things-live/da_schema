@@ -1,0 +1,346 @@
+# ---------------------------------------------------------------------------
+# fields.yaml — definitions for the `fields` question style
+#
+# Covers the shape of each item in a `fields:` list, the legal `datatype`
+# values, `input type` values, and choice lists.
+# Reference: https://docassemble.org/docs/fields.html
+#
+# Value-kind rule: no bare `type: string` — every string value references a
+# kind definition from common.yaml (see the x-da-kind legend there). The
+# two enums (datatype, input type) are the exception: their meaning is the
+# enum itself.
+# ---------------------------------------------------------------------------
+
+datatype:
+  title: Field datatype
+  x-da-kind: keyword
+  description: The type of data the field collects, which controls the input widget shown.
+  type: string
+  enum:
+    # text-like
+    - text
+    - area
+    - password
+    - email
+    - raw
+    # dates and times
+    - date
+    - time
+    - datetime
+    # numbers
+    - number
+    - integer
+    - currency
+    - range
+    # files and media
+    - file
+    - files
+    - camera
+    - user
+    - environment
+    - camcorder
+    - microphone
+    # yes/no variants
+    - yesno
+    - noyes
+    - yesnowide
+    - noyeswide
+    - yesnoradio
+    - noyesradio
+    - yesnomaybe
+    - noyesmaybe
+    # multiple choice
+    - checkboxes
+    - multiselect
+    - radio
+    - dropdown
+    - combobox
+    - datalist
+    - ajax
+    # objects
+    - object
+    - object_radio
+    - object_checkboxes
+    - object_multiselect
+    # machine learning
+    - ml
+    - mlarea
+
+inputType:
+  title: Input type
+  x-da-kind: keyword
+  description: Overrides how a choice-based or text field is presented, without changing the datatype.
+  type: string
+  enum:
+    - area
+    - dropdown
+    - radio
+    - combobox
+    - datalist
+    - ajax
+    - hidden
+
+fieldCondition:
+  title: Field condition
+  description: >-
+    Condition used by `show if` / `hide if` / `enable if` / `disable if`.
+    Either the name of another variable on the screen (the field shows when
+    it is truthy / equals the given value), or a dictionary with `variable`
+    and `is` keys, or a dictionary with `code` containing a Python
+    expression.
+  oneOf:
+    - $ref: "#/$defs/variableName"
+    - type: object
+      properties:
+        variable:
+          $ref: "#/$defs/variableName"
+        is:
+          description: The value the variable must have (literal; not executed).
+        code:
+          $ref: "#/$defs/pythonExpression"
+      additionalProperties: false
+
+choiceItem:
+  title: Choice item
+  description: >-
+    One selectable option: plain text (label used as the value, Mako
+    executed), a number or boolean, a single-entry dictionary mapping label
+    to value, or a dictionary with explicit keys such as `label`, `value`,
+    `help`, `default`, `image`, `show if`, and `group`.
+  oneOf:
+    - $ref: "#/$defs/makoText"
+    - type: number
+    - type: boolean
+    - type: object
+
+choicesSpec:
+  title: Choices
+  description: >-
+    List of selectable options, or a Python expression (string) evaluated
+    to generate them.
+  oneOf:
+    - type: array
+      items:
+        $ref: "#/$defs/choiceItem"
+    - $ref: "#/$defs/pythonExpression"
+
+fieldItem:
+  title: Field item
+  description: >-
+    One entry in a `fields:` list. The user-visible label is given as a key
+    mapping to the variable name (`Label: variable_name`), or with explicit
+    `label` and `field` keys. All other keys configure the input widget.
+  type: object
+  minProperties: 1
+  properties:
+    label:
+      description: The label the user sees next to the input.
+      $ref: "#/$defs/makoText"
+    field:
+      description: The variable that will be set by this field.
+      $ref: "#/$defs/variableName"
+    datatype:
+      $ref: "#/$defs/datatype"
+    input type:
+      $ref: "#/$defs/inputType"
+    required:
+      description: Whether the field must be filled in before continuing.
+      $ref: "#/$defs/booleanOrExpression"
+    hint:
+      description: Placeholder text shown inside the input before the user types.
+      $ref: "#/$defs/makoText"
+    help:
+      description: Help text shown when the user clicks/hovers the field's help indicator.
+      $ref: "#/$defs/markdownText"
+    default:
+      description: >-
+        Pre-filled value for the field. A literal value (not executed), or
+        a dictionary with a `code` key containing a Python expression.
+    choices:
+      $ref: "#/$defs/choicesSpec"
+    code:
+      description: Python expression that generates the list of choices for this field.
+      $ref: "#/$defs/pythonExpression"
+    exclude:
+      description: Python expression for choices to exclude from a generated list.
+      $ref: "#/$defs/pythonExpression"
+    none of the above:
+      description: >-
+        For checkboxes — label text for the "None of the above" option
+        (Mako executed), or false to disable it.
+      oneOf:
+        - type: boolean
+        - $ref: "#/$defs/makoText"
+    show if:
+      description: Show this field only when the condition holds.
+      $ref: "#/$defs/fieldCondition"
+    hide if:
+      description: Hide this field when the condition holds.
+      $ref: "#/$defs/fieldCondition"
+    js show if:
+      description: JavaScript expression controlling field visibility in the browser.
+      $ref: "#/$defs/javascriptText"
+    js hide if:
+      description: JavaScript expression that hides the field when true.
+      $ref: "#/$defs/javascriptText"
+    enable if:
+      description: Enable this field only when the condition holds.
+      $ref: "#/$defs/fieldCondition"
+    disable if:
+      description: Disable this field when the condition holds.
+      $ref: "#/$defs/fieldCondition"
+    validate:
+      description: >-
+        Python expression naming (or lambda providing) a function that
+        validates the value.
+      $ref: "#/$defs/pythonExpression"
+    validation messages:
+      description: Custom error messages keyed by validation type (values are Mako text).
+      type: object
+      additionalProperties:
+        $ref: "#/$defs/makoText"
+    min:
+      description: Minimum value (number) or earliest date (literal text; not executed).
+      oneOf:
+        - type: number
+        - $ref: "#/$defs/plainText"
+    max:
+      description: Maximum value (number) or latest date (literal text; not executed).
+      oneOf:
+        - type: number
+        - $ref: "#/$defs/plainText"
+    minlength:
+      description: Minimum number of characters (or checkbox selections).
+      type: integer
+    maxlength:
+      description: Maximum number of characters (or checkbox selections).
+      type: integer
+    step:
+      description: Numeric step size / decimal precision for number inputs (number or literal numeric text).
+      oneOf:
+        - type: number
+        - $ref: "#/$defs/plainText"
+    scale:
+      description: Scale for `range` sliders (e.g. `logarithmic`).
+      $ref: "#/$defs/plainText"
+    rows:
+      description: Number of rows for an `area` text box.
+      type: integer
+    note:
+      description: Freestanding Markdown + Mako text displayed in the field list (not an input).
+      $ref: "#/$defs/markdownText"
+    html:
+      description: Raw HTML displayed in the field list (not an input).
+      $ref: "#/$defs/htmlText"
+    no label:
+      description: >-
+        Suppress the label for this field: true/false alongside a `field`
+        key, or — as the documented shorthand — the variable name itself
+        (`- no label: my_variable`).
+      oneOf:
+        - type: boolean
+        - $ref: "#/$defs/variableName"
+    label above field:
+      description: Place the label above the input instead of beside it.
+      type: boolean
+    grid:
+      description: Bootstrap grid width (1–12) or grid dictionary for laying out fields side by side.
+      type: [integer, object]
+    item grid:
+      description: Grid layout applied to the items of a checkboxes/radio field.
+      type: [integer, object]
+    address autocomplete:
+      description: >-
+        Enable address autocompletion: true, a configuration dictionary, or
+        the name of a configuration/function (identifier).
+      oneOf:
+        - type: boolean
+        - type: object
+        - $ref: "#/$defs/identifier"
+    accept:
+      description: >-
+        For file fields — accepted MIME types/extensions, written as a
+        JavaScript-style expression string.
+      $ref: "#/$defs/javascriptText"
+    maximum image size:
+      description: >-
+        For image uploads — maximum width/height in pixels before resizing
+        (integer, or a Python expression).
+      oneOf:
+        - type: integer
+        - $ref: "#/$defs/pythonExpression"
+    image upload type:
+      description: Format uploaded images are converted to.
+      type: string
+      enum: [png, jpeg, bmp]
+    file css class:
+      description: CSS class for the file input widget (null for the browser default).
+      oneOf:
+        - $ref: "#/$defs/cssClasses"
+        - type: "null"
+    persistent:
+      description: For file fields — keep the file after the session is deleted.
+      $ref: "#/$defs/booleanOrExpression"
+    private:
+      description: For file fields — restrict access to the uploading user.
+      $ref: "#/$defs/booleanOrExpression"
+    allow users:
+      description: >-
+        Users allowed to access an uploaded file: a list of user
+        identifiers, or a Python expression producing one.
+      oneOf:
+        - $ref: "#/$defs/pythonExpression"
+        - type: array
+          items:
+            oneOf:
+              - $ref: "#/$defs/plainText"
+              - type: integer
+    allow privileges:
+      description: >-
+        Privilege levels allowed to access an uploaded file: a list of
+        privilege names, or a Python expression producing one.
+      oneOf:
+        - $ref: "#/$defs/pythonExpression"
+        - type: array
+          items:
+            $ref: "#/$defs/plainText"
+    currency symbol:
+      description: Currency symbol overriding the locale default (literal text).
+      $ref: "#/$defs/plainText"
+    css class:
+      description: Extra CSS class(es) applied to the field.
+      $ref: "#/$defs/cssClasses"
+    color:
+      description: Color used by some widgets.
+      $ref: "#/$defs/bootstrapColor"
+    uncheck others:
+      description: Make this yes/no checkbox act as "None of the above" (true, or list of fields it unchecks).
+      type: [boolean, array]
+    check others:
+      description: Make this yes/no checkbox act as "All of the above" (true, or list of fields it checks).
+      type: [boolean, array]
+    object labeler:
+      description: Python expression for the function used to label objects in object-based choice lists.
+      $ref: "#/$defs/pythonExpression"
+    disable others:
+      description: When this field is filled, disable the listed other fields (or all).
+      type: [boolean, array]
+    shuffle:
+      description: Randomize the order of choices.
+      type: boolean
+    field metadata:
+      description: Arbitrary metadata about the field, available in the interview's JSON representation.
+      type: object
+  # Fields items use "Label: variable" shorthand, so unknown keys must stay
+  # legal here — the label itself is an unknown key (Mako executed; its
+  # value is a variable name).
+  additionalProperties: true
+
+fieldsSpec:
+  title: Fields list
+  description: >-
+    List of inputs shown on one screen. Each item is a field definition, or
+    a `code` item that generates field definitions dynamically.
+  type: array
+  items:
+    $ref: "#/$defs/fieldItem"

@@ -1,0 +1,80 @@
+# Exercises less-common blocks: data, tables, terms, translations,
+# interview help, default screen parts, on change, review screens,
+# generic objects, and Mako defs.
+metadata:
+  title: Advanced Block Sampler
+---
+default language: en
+---
+imports:
+  - itertools
+---
+modules:
+  - .custom_functions
+---
+variable name: fruit_info
+data:
+  apples:
+    color: red
+    season: fall
+  kiwis:
+    color: green
+    season: winter
+use objects: true
+---
+variable name: computed_values
+data from code:
+  total: 2 + 2
+  today: today()
+---
+terms:
+  season: The time of year when a fruit ripens.
+auto terms:
+  ripe: Ready to eat.
+---
+interview help:
+  heading: About this interview
+  content: |
+    This interview demonstrates advanced blocks.
+---
+default screen parts:
+  footer: |
+    [Privacy](https://example.com/privacy)
+---
+def: fruit_defs
+mako: |
+  <%def name="describe(fruit)">
+  ${ fruit } is delicious.
+  </%def>
+---
+on change:
+  favorite_fruit: |
+    log("Favorite fruit changed")
+---
+table: fruit_table
+rows: fruit_list
+columns:
+  - Name: row_item.name
+  - Color: row_item.color
+edit:
+  - name
+---
+generic object: Individual
+question: |
+  What is ${ x.possessive('favorite fruit') }?
+fields:
+  - Fruit: x.favorite_fruit
+---
+id: review answers
+question: Review your answers
+review:
+  - Edit fruit: favorite_fruit
+  - note: |
+      Check everything before continuing.
+---
+code: |
+  fruit_list_gathered = True
+reconsider: true
+---
+comment: |
+  Blocks below this one are placeholders for future work.

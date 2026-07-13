@@ -1,0 +1,3 @@
+# A document that is a list, not a mapping — not a valid docassemble block.
+- question: This is wrong
+- yesno: nope

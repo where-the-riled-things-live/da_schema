@@ -1,0 +1,595 @@
+# ===========================================================================
+# block.schema.yaml — root schema for one docassemble interview block
+#
+# A docassemble interview file is a STREAM of YAML documents separated by
+# `---`. Each document is one "block". This schema validates a single
+# block; the validator (tools/validate.py) and yaml-language-server both
+# apply it to every document in the stream automatically.
+#
+# Layout:
+#   * every legal top-level key is declared under `properties`
+#   * shared value shapes live in schema/defs/*.yaml and are merged into
+#     `$defs` by tools/bundle.py
+#   * `additionalProperties: false` makes typos (e.g. `subquestion:` spelled
+#     `sub question:`) validation errors — the main day-to-day payoff
+#   * a block must contain at least one "block-defining" key (see the
+#     `anyOf` at the bottom)
+#
+# To add a new key: add it under `properties` with a `description`, and if
+# it defines a block on its own, add it to the `anyOf` list. Run
+# `python tools/bundle.py` afterwards. See docs/onboarding.md.
+# ===========================================================================
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://example.com/schemas/docassemble-block.schema.json"
+title: docassemble interview block
+description: >-
+  One YAML document (block) in a docassemble interview file.
+type: object
+minProperties: 1
+
+properties:
+  # =========================================================================
+  # QUESTION BLOCKS — screen content
+  # =========================================================================
+  question:
+    description: The main text of the question posed to the user.
+    $ref: "#/$defs/markdownText"
+  subquestion:
+    description: Explanatory text shown below the question.
+    $ref: "#/$defs/markdownText"
+  pre:
+    description: Text shown above the question.
+    $ref: "#/$defs/screenPartText"
+  post:
+    description: Text shown after the question area.
+    $ref: "#/$defs/screenPartText"
+  under:
+    description: Text shown under the buttons.
+    $ref: "#/$defs/screenPartText"
+  right:
+    description: Text shown to the right of the question (below it on small screens).
+    $ref: "#/$defs/screenPartText"
+  submit:
+    description: Text replacing the standard button area.
+    $ref: "#/$defs/screenPartText"
+  help:
+    description: Contents of the Help tab for this question.
+    $ref: "#/$defs/helpSpec"
+  audio:
+    description: Audio file(s) played with the question.
+    $ref: "#/$defs/filePathList"
+  video:
+    description: Video file(s) or YouTube/Vimeo references shown with the question.
+    $ref: "#/$defs/filePathList"
+  decoration:
+    description: Icon shown next to the question text.
+    $ref: "#/$defs/iconName"
+
+  # =========================================================================
+  # QUESTION BLOCKS — ways of setting variables
+  # =========================================================================
+  yesno:
+    description: Variable set to True/False by Yes/No buttons.
+    $ref: "#/$defs/variableName"
+  noyes:
+    description: Variable set to False/True by Yes/No buttons (inverted).
+    $ref: "#/$defs/variableName"
+  yesnomaybe:
+    description: Variable set by Yes/No/Don't know buttons.
+    $ref: "#/$defs/variableName"
+  noyesmaybe:
+    description: Variable set by Yes/No/Don't know buttons (inverted).
+    $ref: "#/$defs/variableName"
+  field:
+    description: >-
+      Variable set by this question. Used alone for a continue screen, or
+      together with `choices`/`buttons`/`dropdown`/`combobox` for multiple
+      choice.
+    $ref: "#/$defs/variableName"
+  fields:
+    description: List of labeled inputs shown on the screen.
+    $ref: "#/$defs/fieldsSpec"
+  buttons:
+    description: Multiple-choice options presented as buttons (used with `field` or `event`).
+    $ref: "#/$defs/questionChoices"
+  choices:
+    description: Multiple-choice options presented as radio buttons (used with `field`).
+    $ref: "#/$defs/questionChoices"
+  dropdown:
+    description: Multiple-choice options presented as a dropdown (used with `field`).
+    $ref: "#/$defs/questionChoices"
+  combobox:
+    description: Multiple-choice options presented as a combobox (used with `field`).
+    $ref: "#/$defs/questionChoices"
+  signature:
+    description: Variable that stores the user's signature as an image.
+    $ref: "#/$defs/variableName"
+  continue button field:
+    description: Variable set to True when the user presses Continue.
+    $ref: "#/$defs/variableName"
+  review:
+    description: Items shown on an answer-review screen.
+    $ref: "#/$defs/reviewSpec"
+  event:
+    description: >-
+      Variable/event name this screen handles (e.g. an ending screen or an
+      action target). The screen is shown when interview logic seeks this
+      name.
+    $ref: "#/$defs/variableNameList"
+  datatype:
+    description: Datatype applied when using `field` without `fields` (e.g. with `min`/`max`).
+    $ref: "#/$defs/datatype"
+
+  # ---- question input details (used with `fields`/`field`) ----------------
+  validation code:
+    description: Python code that validates the whole screen's input (raise a validation error to reject).
+    $ref: "#/$defs/pythonCode"
+  allow emailing:
+    description: Whether the attachment screen offers emailing the documents.
+    $ref: "#/$defs/booleanOrExpression"
+  allow downloading:
+    description: Whether the attachment screen offers a Download All button.
+    $ref: "#/$defs/booleanOrExpression"
+  always include editable files:
+    description: Include editable formats in the "Download All" zip.
+    $ref: "#/$defs/booleanOrExpression"
+  zip filename:
+    description: Name of the zip file offered on attachment screens.
+    $ref: "#/$defs/makoText"
+  include attachment notice:
+    description: Show the standard notice above attachments.
+    $ref: "#/$defs/booleanOrExpression"
+  describe file types:
+    description: Describe file formats on the attachment screen.
+    $ref: "#/$defs/booleanOrExpression"
+  manual attachment list:
+    description: Suppress the automatic attachment list on the screen.
+    $ref: "#/$defs/booleanOrExpression"
+
+  # =========================================================================
+  # DOCUMENT ASSEMBLY
+  # =========================================================================
+  attachment:
+    description: Document(s) assembled and offered on this screen.
+    $ref: "#/$defs/attachmentsSpec"
+  attachments:
+    description: Document(s) assembled and offered on this screen.
+    $ref: "#/$defs/attachmentsSpec"
+  attachment code:
+    description: Python expression producing the list of attachments.
+    $ref: "#/$defs/pythonExpression"
+
+  # =========================================================================
+  # CODE AND LOGIC BLOCKS
+  # =========================================================================
+  code:
+    description: Python code that computes variables when they are needed.
+    $ref: "#/$defs/pythonCode"
+  mandatory:
+    description: >-
+      Marks the block as mandatory: it runs/displays when reached in file
+      order. True/False or a Python expression.
+    $ref: "#/$defs/booleanOrExpression"
+  initial:
+    description: Run this code block every time the screen loads.
+    $ref: "#/$defs/booleanOrExpression"
+  reconsider:
+    description: >-
+      On a code block: True to re-run rather than use cached values. On a
+      question: list of variables to recompute when the question is shown.
+    oneOf:
+      - type: boolean
+      - $ref: "#/$defs/variableNameList"
+  need:
+    description: Variables that must be defined before this block runs.
+    $ref: "#/$defs/variableNameList"
+  depends on:
+    description: Variables whose change invalidates this block's result.
+    $ref: "#/$defs/variableNameList"
+  undefine:
+    description: Variables to undefine when this question is shown.
+    $ref: "#/$defs/variableNameList"
+  sets:
+    description: Variable(s) this block should be understood to define.
+    $ref: "#/$defs/variableNameList"
+  only sets:
+    description: Like `sets`, but also disables automatic variable scanning.
+    $ref: "#/$defs/variableNameList"
+  scan for variables:
+    description: Set False to stop docassemble from auto-detecting which variables the block sets.
+    type: boolean
+  allowed to set:
+    description: Variables this question is allowed to set (when restrict input variables is enabled).
+    oneOf:
+      - $ref: "#/$defs/variableNameList"
+      - type: object
+
+  # =========================================================================
+  # INITIAL / SETUP BLOCKS
+  # =========================================================================
+  metadata:
+    description: Information about the interview (title, authors, UI configuration).
+    $ref: "#/$defs/metadataBlock"
+  objects:
+    description: "Object variables to instantiate (list of `variable: ClassName`)."
+    $ref: "#/$defs/objectsSpec"
+  objects from file:
+    description: "Objects imported from a YAML/JSON data file (list of `variable: filename`)."
+    type: array
+    items:
+      type: object
+  include:
+    description: Other interview YAML files whose blocks are incorporated.
+    type: array
+    items:
+      $ref: "#/$defs/filePath"
+  imports:
+    description: Python modules imported with `import` into the interview namespace.
+    type: array
+    items:
+      $ref: "#/$defs/moduleName"
+  modules:
+    description: Python modules imported with `from … import *`.
+    type: array
+    items:
+      $ref: "#/$defs/moduleName"
+  features:
+    description: Interview-wide feature toggles (progress bar, navigation, CSS/JS, …).
+    $ref: "#/$defs/featuresBlock"
+  sections:
+    description: Sections used by the navigation bar.
+    $ref: "#/$defs/sectionsSpec"
+  interview help:
+    description: Help content added to every screen's Help tab.
+    $ref: "#/$defs/interviewHelpBlock"
+  def:
+    description: Name of a Mako `<%def>` collection defined by this block (used with `mako`).
+    $ref: "#/$defs/identifier"
+  mako:
+    description: >-
+      Mako `<%def>` source made available to templates (used with `def`).
+      The value is Mako template source code.
+    $ref: "#/$defs/makoText"
+  default screen parts:
+    description: Default content for screen regions across the interview.
+    $ref: "#/$defs/defaultScreenParts"
+  default validation messages:
+    description: Interview-wide overrides for input validation error messages.
+    type: object
+  default language:
+    description: Language assumed for subsequent blocks in this file (or `null` to reset).
+    oneOf:
+      - $ref: "#/$defs/languageCode"
+      - type: "null"
+  translations:
+    description: Translation files providing translated interview text.
+    $ref: "#/$defs/translationsSpec"
+  machine learning storage:
+    description: File that stores machine-learning training data for this interview.
+    $ref: "#/$defs/filePath"
+  image sets:
+    description: Named sets of decoration icons with attribution.
+    $ref: "#/$defs/imageSets"
+  images:
+    description: Decoration icons (name → file), without attribution.
+    type: object
+    additionalProperties:
+      $ref: "#/$defs/filePath"
+  terms:
+    description: Vocabulary terms shown as tooltips when marked with curly braces.
+    $ref: "#/$defs/termsSpec"
+  auto terms:
+    description: Vocabulary terms highlighted automatically wherever they appear.
+    $ref: "#/$defs/termsSpec"
+  order:
+    description: Precedence order of blocks (list of block `id`s).
+    type: array
+    items:
+      $ref: "#/$defs/identifier"
+  default role:
+    description: Default user role(s) for multi-user interviews (used with `code`).
+    $ref: "#/$defs/stringOrStringList"
+  role:
+    description: Role(s) allowed to see this question in a multi-user interview.
+    $ref: "#/$defs/stringOrStringList"
+  on change:
+    description: Code to run when specific variables change (variable → code).
+    $ref: "#/$defs/onChangeSpec"
+  reset:
+    description: Variables undefined at every screen load.
+    type: array
+    items:
+      $ref: "#/$defs/variableName"
+
+  # ---- template blocks -----------------------------------------------------
+  template:
+    description: Variable name holding a reusable text template (used with `subject`/`content`/`content file`).
+    $ref: "#/$defs/variableName"
+  subject:
+    description: Subject line of a template.
+    $ref: "#/$defs/markdownText"
+  content:
+    description: Body of a template (Markdown/Mako).
+    $ref: "#/$defs/markdownText"
+  content file:
+    description: File containing the template body.
+    oneOf:
+      - $ref: "#/$defs/filePathList"
+      - type: object
+
+  # ---- table blocks ----------------------------------------------------------
+  table:
+    description: Variable name holding a table rendering of a list/dict (used with `rows`/`columns`).
+    $ref: "#/$defs/variableName"
+  rows:
+    description: Python expression for the DAList/DADict the table iterates over.
+    $ref: "#/$defs/pythonExpression"
+  columns:
+    description: "Table columns (list of `Header: expression`)."
+    $ref: "#/$defs/tableColumns"
+  allow reordering:
+    description: Let the user reorder table rows.
+    $ref: "#/$defs/booleanOrExpression"
+  edit:
+    description: Fields editable from the table, or False to disable editing.
+    type: [array, boolean]
+  delete buttons:
+    description: Show delete buttons in the table's edit column.
+    type: boolean
+  confirm:
+    description: Ask for confirmation before deleting a row.
+    type: boolean
+  read only:
+    description: >-
+      Whether rows can be edited/deleted: a boolean, or the name of a
+      row-item attribute that decides it.
+    oneOf:
+      - type: boolean
+      - $ref: "#/$defs/variableName"
+  require gathered:
+    description: Set False to show the table even while the list is still being gathered.
+    type: boolean
+  show incomplete:
+    description: Show rows whose items are incomplete.
+    type: boolean
+  not available label:
+    description: Text used for cells whose value is not available.
+    $ref: "#/$defs/makoText"
+  show if empty:
+    description: >-
+      Whether to show the table when it has no rows (boolean), or
+      Markdown + Mako text to show instead.
+    oneOf:
+      - type: boolean
+      - $ref: "#/$defs/markdownText"
+  sort key:
+    description: Function used to sort the rows.
+    $ref: "#/$defs/pythonExpression"
+  sort reverse:
+    description: Sort rows in descending order.
+    type: boolean
+  filter:
+    description: Expression selecting which rows appear.
+    $ref: "#/$defs/pythonExpression"
+
+  # ---- data blocks -----------------------------------------------------------
+  variable name:
+    description: Variable that a `data`/`data from code`/`objects from file` block defines.
+    $ref: "#/$defs/variableName"
+  data:
+    description: Static data stored in the variable named by `variable name`.
+  data from code:
+    description: Like `data`, but every leaf value is a Python expression.
+  use objects:
+    description: >-
+      Convert lists/dicts into DALists/DADicts (true/false), or the keyword
+      `objects` for full object conversion.
+    oneOf:
+      - type: boolean
+      - const: objects
+  gathered:
+    description: Whether lists/dicts created by this block are marked as gathered.
+    type: boolean
+
+  # =========================================================================
+  # MODIFIERS — presentation and behavior tweaks on question blocks
+  # =========================================================================
+  id:
+    description: Unique identifier for the block (used by `order`, `supersedes`, analytics, and error messages).
+    $ref: "#/$defs/identifier"
+  ga id:
+    description: Google Analytics identifier for this question.
+    $ref: "#/$defs/identifier"
+  segment id:
+    description: Segment identifier for this question.
+    $ref: "#/$defs/identifier"
+  segment:
+    description: Segment integration configuration (`id` and `arguments`).
+    type: object
+  comment:
+    description: Author notes; ignored by docassemble.
+  css:
+    description: Raw HTML (e.g. a `<link>`/`<style>`) added to the page head for this question.
+    $ref: "#/$defs/htmlText"
+  script:
+    description: Raw HTML (e.g. a `<script>`) added at the end of the page for this question.
+    $ref: "#/$defs/htmlText"
+  js:
+    description: JavaScript executed when the screen loads.
+    $ref: "#/$defs/javascriptText"
+  css class:
+    description: CSS class applied to the body element of the screen.
+    $ref: "#/$defs/cssClasses"
+  table css class:
+    description: CSS class applied to Markdown-generated tables on the screen.
+    $ref: "#/$defs/cssClasses"
+  question metadata:
+    description: Arbitrary metadata about the question, exposed in its JSON representation.
+  language:
+    description: Language of this block (two-letter code); the block is used when the interview language matches.
+    $ref: "#/$defs/languageCode"
+  generic object:
+    description: Class name for a generic question that uses the special variable `x`.
+    $ref: "#/$defs/className"
+  if:
+    description: Python condition(s) under which this question is applicable.
+    oneOf:
+      - $ref: "#/$defs/pythonExpression"
+      - type: array
+        items:
+          $ref: "#/$defs/pythonExpression"
+  supersedes:
+    description: Block id(s) that this block takes precedence over.
+    oneOf:
+      - $ref: "#/$defs/identifier"
+      - type: array
+        items:
+          $ref: "#/$defs/identifier"
+  section:
+    description: Navigation section this question belongs to (a keyword from the `sections` block).
+    $ref: "#/$defs/identifier"
+  progress:
+    description: Progress bar percentage when this question is shown (0–100, or None).
+    type: [number, "null"]
+  breadcrumb:
+    description: Text for this screen in breadcrumb navigation.
+    $ref: "#/$defs/makoText"
+  reload:
+    description: Reload the screen periodically (True, or seconds between reloads).
+    type: [boolean, integer]
+  prevent going back:
+    description: Disallow returning to the previous screen.
+    $ref: "#/$defs/booleanOrExpression"
+  back button:
+    description: Show a back button at the bottom of this screen.
+    $ref: "#/$defs/booleanOrExpression"
+  back button label:
+    description: Custom text for the bottom back button.
+    $ref: "#/$defs/makoText"
+  corner back button label:
+    description: Custom text for the upper-left back button.
+    $ref: "#/$defs/makoText"
+  continue button label:
+    description: Custom text for the Continue button.
+    $ref: "#/$defs/makoText"
+  continue button color:
+    description: Color of the Continue button.
+    $ref: "#/$defs/bootstrapColor"
+  hide continue button:
+    description: Hide the Continue button when the expression is true.
+    $ref: "#/$defs/booleanOrExpression"
+  disable continue button:
+    description: Disable the Continue button when the expression is true.
+    $ref: "#/$defs/booleanOrExpression"
+  resume button label:
+    description: Custom text for the Resume button.
+    $ref: "#/$defs/makoText"
+  action buttons:
+    description: Extra buttons that trigger actions or open URLs.
+    $ref: "#/$defs/actionButtons"
+
+  # ---- special responses (non-screen outputs) --------------------------------
+  response:
+    description: Raw text returned to the browser instead of a screen (for APIs). Mako is executed.
+    $ref: "#/$defs/makoText"
+  binaryresponse:
+    description: >-
+      Binary content returned to the browser instead of a screen (usually a
+      Python expression producing bytes).
+    $ref: "#/$defs/pythonExpression"
+  response filename:
+    description: Filename suggested for a `response` download.
+    $ref: "#/$defs/plainText"
+  content type:
+    description: MIME type of a `response`.
+    $ref: "#/$defs/mimeType"
+  redirect url:
+    description: URL the browser is redirected to instead of showing a screen.
+    $ref: "#/$defs/urlText"
+  null response:
+    description: Return an empty response (used with `event` handlers).
+    $ref: "#/$defs/booleanOrExpression"
+  all_variables:
+    description: Return all interview variables as JSON (used with `response`-style blocks).
+    $ref: "#/$defs/booleanOrExpression"
+  include_internal:
+    description: Include internal variables in an `all_variables` response.
+    type: boolean
+
+required: []
+additionalProperties: false
+
+# ---------------------------------------------------------------------------
+# A block must contain at least one key that gives it a purpose.
+# (Pure-modifier documents — e.g. only `id` — are almost always mistakes.)
+# ---------------------------------------------------------------------------
+anyOf:
+  - required: [question]
+  - required: [code]
+  - required: [event]
+  - required: [review]
+  - required: [signature]
+  - required: [fields]
+  - required: [yesno]
+  - required: [noyes]
+  - required: [yesnomaybe]
+  - required: [noyesmaybe]
+  - required: [field]
+  - required: [continue button field]
+  - required: [attachment]
+  - required: [attachments]
+  - required: [metadata]
+  - required: [objects]
+  - required: [objects from file]
+  - required: [include]
+  - required: [imports]
+  - required: [modules]
+  - required: [features]
+  - required: [sections]
+  - required: [interview help]
+  - required: [def]
+  - required: [default screen parts]
+  - required: [default validation messages]
+  - required: [default language]
+  - required: [default role]
+  - required: [translations]
+  - required: [machine learning storage]
+  - required: [image sets]
+  - required: [images]
+  - required: [terms]
+  - required: [auto terms]
+  - required: [order]
+  - required: [on change]
+  - required: [reset]
+  - required: [template]
+  - required: [table]
+  - required: [data]
+  - required: [data from code]
+  - required: [comment]
+
+# ---------------------------------------------------------------------------
+# Structural rules for blocks that need companion keys.
+# ---------------------------------------------------------------------------
+allOf:
+  - if:
+      required: [template]
+    then:
+      anyOf:
+        - required: [content]
+        - required: [content file]
+  - if:
+      required: [table]
+    then:
+      required: [rows, columns]
+  - if:
+      required: [def]
+    then:
+      required: [mako]
+  - if:
+      required: [data]
+    then:
+      required: [variable name]
+  - if:
+      required: [data from code]
+    then:
+      required: [variable name]
