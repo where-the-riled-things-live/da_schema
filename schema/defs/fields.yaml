@@ -340,7 +340,10 @@ fieldsSpec:
   title: Fields list
   description: >-
     List of inputs shown on one screen. Each item is a field definition, or
-    a `code` item that generates field definitions dynamically.
-  type: array
-  items:
-    $ref: "#/$defs/fieldItem"
+    a `code` item that generates field definitions dynamically. A single
+    field definition may also be given directly (not in a list).
+  oneOf:
+    - type: array
+      items:
+        $ref: "#/$defs/fieldItem"
+    - $ref: "#/$defs/fieldItem"

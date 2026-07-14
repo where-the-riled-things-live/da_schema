@@ -1,0 +1,16 @@
+# ---------------------------------------------------------------------------
+# known-exceptions.yaml — corpus files exempted from "must validate cleanly"
+#
+# The test corpus (tests/corpus/) is real YAML from the docassemble
+# project's documentation examples. Most of it must validate with zero
+# errors. Files listed here are the exceptions, each with a reason.
+#
+#   expect: skip     — don't validate this file at all
+#   expect: invalid  — validate it and REQUIRE that it fails
+#                      (for files that are genuinely wrong upstream)
+#
+# Keep this list short and honest: every entry is either an upstream typo
+# we don't want to chase, or a deliberate decision not to support a key.
+# If an entry's reason starts with TRIAGE, it still needs a human look.
+# ---------------------------------------------------------------------------
+corpus: {}

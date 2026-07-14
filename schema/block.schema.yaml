@@ -488,6 +488,14 @@ properties:
     description: Extra buttons that trigger actions or open URLs.
     $ref: "#/$defs/actionButtons"
 
+  usedefs:
+    description: Name(s) of Mako `def` blocks made available in this block's templates.
+    oneOf:
+      - $ref: "#/$defs/identifier"
+      - type: array
+        items:
+          $ref: "#/$defs/identifier"
+
   # ---- special responses (non-screen outputs) --------------------------------
   response:
     description: Raw text returned to the browser instead of a screen (for APIs). Mako is executed.

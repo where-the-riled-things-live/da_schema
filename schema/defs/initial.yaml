@@ -165,15 +165,21 @@ metadataBlock:
 objectsSpec:
   title: objects block value
   description: >-
-    Object declarations: a list of `variable: ClassName` entries. The key
-    is a variable name; the value is a Python class name or expression
+    Object declarations: a list of `variable: ClassName` entries (or a
+    single mapping of them). The key is a variable name; the value is a
+    Python class name or expression
     (e.g. `DAList.using(object_type=Individual)`).
-  type: array
-  items:
-    type: object
-    minProperties: 1
-    additionalProperties:
-      $ref: "#/$defs/pythonExpression"
+  oneOf:
+    - type: array
+      items:
+        type: object
+        minProperties: 1
+        additionalProperties:
+          $ref: "#/$defs/pythonExpression"
+    - type: object
+      minProperties: 1
+      additionalProperties:
+        $ref: "#/$defs/pythonExpression"
 
 featuresBlock:
   title: features block

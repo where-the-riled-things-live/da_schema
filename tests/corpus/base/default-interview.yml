@@ -1,0 +1,18 @@
+metadata:
+  title: Default interview
+---
+modules:
+  - docassemble.base.util
+---
+mandatory: True
+question: |
+  It works!
+subquestion: |
+  Your **docassemble** server is working.  Congratulations!
+
+  % if get_config('default interview') == 'docassemble.base:data/questions/default-interview.yml':
+  You are seeing this screen because your [Configuration] contains the
+  following directive.
+  % endif
+
+  [Configuration]: ${ url_of('configuration') }

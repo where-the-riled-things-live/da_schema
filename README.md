@@ -1,9 +1,4 @@
-# WARNING Experimental suite
-
-This project is an experiment and is not to be used for anything. 
-
-
-## DA_schema — a schema for docassemble interview YAML
+# DA_schema — a schema for docassemble interview YAML
 
 A [JSON Schema](https://json-schema.org) (draft 2020-12) describing the
 blocks of a [docassemble](https://docassemble.org) interview file, together
@@ -63,6 +58,11 @@ DA_schema/
 │   │                         #   Alaska protective order petition (trauma-informed
 │   │                         #   ordering), Louisiana delegation of parental authority
 │   └── invalid/              # deliberate mistakes that must be caught
+├── tests/
+│   ├── corpus/               # vendored YAML from the docassemble project's
+│   │                         #   own documentation examples (see PROVENANCE.md)
+│   ├── known-exceptions.yaml # corpus files exempted, each with a reason
+│   └── PROVENANCE.md         # where the corpus came from, how to refresh it
 ├── docs/
 │   ├── reference.md          # generated key-by-key reference
 │   └── onboarding.md         # how to use, extend, and maintain all this
@@ -81,6 +81,11 @@ python tools/validate.py path/to/interview.yml
 
 # run the example suite (valid files must pass, invalid must fail)
 python tools/validate.py --self-test
+
+# run the full internal test suite, including the vendored corpus of
+# docassemble's own documentation examples
+python tools/run_tests.py            # add --verbose to list every file
+python tools/refresh_corpus.py       # re-pull the corpus from GitHub
 
 # rebuild dist/ after editing anything under schema/
 python tools/bundle.py

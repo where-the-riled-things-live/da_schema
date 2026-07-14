@@ -605,6 +605,20 @@
       "description": "Extra buttons that trigger actions or open URLs.",
       "$ref": "#/$defs/actionButtons"
     },
+    "usedefs": {
+      "description": "Name(s) of Mako `def` blocks made available in this block's templates.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        }
+      ]
+    },
     "response": {
       "description": "Raw text returned to the browser instead of a screen (for APIs). Mako is executed.",
       "$ref": "#/$defs/makoText"
@@ -1955,11 +1969,18 @@
     },
     "fieldsSpec": {
       "title": "Fields list",
-      "description": "List of inputs shown on one screen. Each item is a field definition, or a `code` item that generates field definitions dynamically.",
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/fieldItem"
-      }
+      "description": "List of inputs shown on one screen. Each item is a field definition, or a `code` item that generates field definitions dynamically. A single field definition may also be given directly (not in a list).",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldItem"
+          }
+        },
+        {
+          "$ref": "#/$defs/fieldItem"
+        }
+      ]
     },
     "metadataBlock": {
       "title": "metadata block",
@@ -2182,15 +2203,26 @@
     },
     "objectsSpec": {
       "title": "objects block value",
-      "description": "Object declarations: a list of `variable: ClassName` entries. The key is a variable name; the value is a Python class name or expression (e.g. `DAList.using(object_type=Individual)`).",
-      "type": "array",
-      "items": {
-        "type": "object",
-        "minProperties": 1,
-        "additionalProperties": {
-          "$ref": "#/$defs/pythonExpression"
+      "description": "Object declarations: a list of `variable: ClassName` entries (or a single mapping of them). The key is a variable name; the value is a Python class name or expression (e.g. `DAList.using(object_type=Individual)`).",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "$ref": "#/$defs/pythonExpression"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/pythonExpression"
+          }
         }
-      }
+      ]
     },
     "featuresBlock": {
       "title": "features block",

@@ -161,6 +161,7 @@ A JSON Schema `string` says nothing about what the text *means*, so every string
 | `disable continue button` | [booleanOrExpression](#booleanorexpression) | python-expression | Disable the Continue button when the expression is true. |
 | `resume button label` | [makoText](#makotext) | mako-text | Custom text for the Resume button. |
 | `action buttons` | [actionButtons](#actionbuttons) | — | Extra buttons that trigger actions or open URLs. |
+| `usedefs` | [identifier](#identifier) or array | identifier | Name(s) of Mako `def` blocks made available in this block's templates. |
 | `response` | [makoText](#makotext) | mako-text | Raw text returned to the browser instead of a screen (for APIs). Mako is executed. |
 | `binaryresponse` | [pythonExpression](#pythonexpression) | python-expression | Binary content returned to the browser instead of a screen (usually a Python expression producing bytes). |
 | `response filename` | [plainText](#plaintext) | plain-text | Filename suggested for a `response` download. |
@@ -537,9 +538,9 @@ One entry in a `fields:` list. The user-visible label is given as a key mapping 
 
 ### fieldsSpec
 
-List of inputs shown on one screen. Each item is a field definition, or a `code` item that generates field definitions dynamically.
+List of inputs shown on one screen. Each item is a field definition, or a `code` item that generates field definitions dynamically. A single field definition may also be given directly (not in a list).
 
-Type: array
+Type: array or [fieldItem](#fielditem)
 
 ### metadataBlock
 
@@ -598,9 +599,9 @@ Information about the interview: title, authors, and interview-wide UI configura
 
 ### objectsSpec
 
-Object declarations: a list of `variable: ClassName` entries. The key is a variable name; the value is a Python class name or expression (e.g. `DAList.using(object_type=Individual)`).
+Object declarations: a list of `variable: ClassName` entries (or a single mapping of them). The key is a variable name; the value is a Python class name or expression (e.g. `DAList.using(object_type=Individual)`).
 
-Type: array
+Type: array or object
 
 ### featuresBlock
 

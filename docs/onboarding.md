@@ -85,6 +85,22 @@ Drop files into `examples/`:
 
 `python tools/validate.py --self-test` runs both directions.
 
+### Run the full internal test suite
+
+```bash
+python tools/run_tests.py
+```
+
+This validates the hand-written examples AND `tests/corpus/` — a vendored
+snapshot of the docassemble project's own documentation example interviews
+(see `tests/PROVENANCE.md`). Every corpus file must validate cleanly unless
+it has an entry in `tests/known-exceptions.yaml` explaining why not
+(upstream typo, deliberately unsupported key). When a corpus failure is a
+real schema gap, fix the schema; when it's an upstream quirk, add a
+baseline entry — `python tools/run_tests.py --suggest-baseline` prints
+ready-to-paste stanzas. Refresh the snapshot with
+`python tools/refresh_corpus.py` (needs normal network access).
+
 ## Value kinds — what a string *means*
 
 JSON Schema's `type: string` says nothing about whether Mako runs in the
