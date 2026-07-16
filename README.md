@@ -74,24 +74,24 @@ DA_schema/
 Requires Python 3.9+ with `pyyaml` and `jsonschema`:
 
 ```bash
-pip install pyyaml jsonschema
+pip3 install pyyaml jsonschema
 
 # validate an interview file (multi-document YAML handled automatically)
-python tools/validate.py path/to/interview.yml
+python3 tools/validate.py path/to/interview.yml
 
 # run the example suite (valid files must pass, invalid must fail)
-python tools/validate.py --self-test
+python3 tools/validate.py --self-test
 
 # run the full internal test suite, including the vendored corpus of
 # docassemble's own documentation examples
-python tools/run_tests.py            # add --verbose to list every file
-python tools/refresh_corpus.py       # re-pull the corpus from GitHub
+python3 tools/run_tests.py            # add --verbose to list every file
+python3 tools/refresh_corpus.py       # re-pull the corpus from GitHub
 
 # rebuild dist/ after editing anything under schema/
-python tools/bundle.py
+python3 tools/bundle.py
 
 # regenerate docs/reference.md from the schema
-python tools/gen_docs.py
+python3 tools/gen_docs.py
 ```
 
 For editor support, open this folder in VS Code with the

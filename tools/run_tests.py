@@ -75,7 +75,7 @@ def run_group(title, files, validator, expect_valid, verbose, exceptions=None):
         if exc and exc.get("expect") == "invalid":
             expect = False
             note = f" (expected invalid: {exc.get('reason', '')})"
-        problems = validate_file(path, validator)
+        problems = validate_file(path, validator, expected=expect)
         good = (not problems) if expect else bool(problems)
         if good:
             passed += 1

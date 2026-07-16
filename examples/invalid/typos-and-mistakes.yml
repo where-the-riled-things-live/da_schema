@@ -45,3 +45,9 @@ progress: high
 ---
 # Mistake 10: def without mako
 def: my_defs
+---
+# Mistake 11: Missing required question block fields item keys
+question: What is your name?
+fields:
+  - field: user_name
+---

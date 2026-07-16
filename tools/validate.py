@@ -90,7 +90,7 @@ def load_schema(path: Path) -> Draft202012Validator:
     return Draft202012Validator(schema)
 
 
-def validate_file(path: Path, validator: Draft202012Validator) -> list:
+def validate_file(path: Path, validator: Draft202012Validator, expected: str = 'valid') -> list:
     """Return a list of human-readable error strings for one interview file."""
     problems = []
     text = path.read_text(encoding="utf-8")
@@ -108,6 +108,7 @@ def validate_file(path: Path, validator: Draft202012Validator) -> list:
         if doc is None:  # empty document between separators
             continue
         start_line = node.start_mark.line + 1
+        # TODO: An empty block, or one with just comments, should be valid
         if not isinstance(doc, dict):
             problems.append(
                 f"{path}:{start_line}: block {block_no} is not a mapping "
@@ -115,11 +116,18 @@ def validate_file(path: Path, validator: Draft202012Validator) -> list:
                 f"set of `key: value` entries")
             continue
         errors = sorted(validator.iter_errors(doc), key=lambda e: list(e.absolute_path))
-        for err in prune_errors(errors):
-            line = line_of(node, err.absolute_path) or start_line
+        pruned_errors = prune_errors(errors)
+        # TODO: Check for specific types of errors/failures
+        if expected == 'valid' and len(pruned_errors) > 0:
+            for err in pruned_errors:
+                line = line_of(node, err.absolute_path) or start_line
+                problems.append(
+                    f"{path}:{line}: block {block_no}, at {format_path(err.absolute_path)}: "
+                    f"{friendly_message(err)}")
+        if expected == 'invalid' and len(pruned_errors) == 0:
             problems.append(
-                f"{path}:{line}: block {block_no}, at {format_path(err.absolute_path)}: "
-                f"{friendly_message(err)}")
+                f"{path}:{line}: block {block_no}: Should be an invalid block, but is instead valid"
+            )
     return problems
 
 
