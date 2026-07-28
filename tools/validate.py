@@ -91,31 +91,35 @@ def load_schema(path: Path) -> Draft202012Validator:
 
 
 def validate_file(path: Path, validator: Draft202012Validator, expected: str = 'valid') -> list:
-    """Return a list of human-readable error strings for one interview file."""
+    """Return a list of human-readable error strings for one interview file.
+    We want to know which blocks were valid and which blocks were invalid.
+    We want the location, path, etc. data of the block.
+    We want a block's error messages (could be mutliple.)
+    Expected values should be handled elsewhere."""
     problems = []
     text = path.read_text(encoding="utf-8")
 
     # Parse twice: compose_all for line numbers, safe_load_all for data.
     try:
         nodes = list(yaml.compose_all(text))
-        docs = list(yaml.load_all(text, Loader=InterviewLoader))
+        blocks = list(yaml.load_all(text, Loader=InterviewLoader))
     except yaml.YAMLError as err:
         return [f"{path}: YAML parse error: {err}"]
 
     block_no = 0
-    for node, doc in zip(nodes, docs):
+    for node, block in zip(nodes, blocks):
         block_no += 1
-        if doc is None:  # empty document between separators
+        if block is None:  # empty blockument between separators
             continue
         start_line = node.start_mark.line + 1
         # TODO: An empty block, or one with just comments, should be valid
-        if not isinstance(doc, dict):
+        if not isinstance(block, dict):
             problems.append(
                 f"{path}:{start_line}: block {block_no} is not a mapping "
-                f"(got {type(doc).__name__}) — every docassemble block is a "
+                f"(got {type(block).__name__}) — every docassemble block is a "
                 f"set of `key: value` entries")
             continue
-        errors = sorted(validator.iter_errors(doc), key=lambda e: list(e.absolute_path))
+        errors = sorted(validator.iter_errors(block), key=lambda e: list(e.absolute_path))
         pruned_errors = prune_errors(errors)
         # TODO: Check for specific types of errors/failures
         if expected == 'valid' and len(pruned_errors) > 0:
@@ -129,6 +133,50 @@ def validate_file(path: Path, validator: Draft202012Validator, expected: str = '
                 f"{path}:{line}: block {block_no}: Should be an invalid block, but is instead valid"
             )
     return problems
+
+class BlockError:
+    def __init__( self, *args,
+        path:str='unknown',
+        line:int=1,
+        block_no:int=0,
+        absolute_path:str='unknown',
+        block:any=None,
+        node:any=None
+    ):
+        # TODO: Choose whether to store just `block`, `node`, and `block_no` or each attr separately
+        self.path = path
+        self.line = line
+        self.block_no = block_no
+        self.absolute_path = absolute_path
+
+
+def validate_block(node: list, block: list, block_no: int):
+    """Validate 1 block. Return block information and list of error data objects. Errors tell us valid or invalid."""
+    problems = []
+    if block is None:  # empty block between separators
+        continue
+    start_line = node.start_mark.line + 1
+    # TODO: An block with just comments, should be valid
+    if not isinstance(block, dict):
+        err = ErrorLog()
+        problems.append(
+            f"{path}:{start_line}: block {block_no} is not a mapping "
+            f"(got {type(block).__name__}) — every docassemble block is a "
+            f"set of `key: value` entries")
+        continue
+    errors = sorted(validator.iter_errors(block), key=lambda e: list(e.absolute_path))
+    pruned_errors = prune_errors(errors)
+    # TODO: Check for specific types of errors/failures
+    if expected == 'valid' and len(pruned_errors) > 0:
+        for err in pruned_errors:
+            line = line_of(node, err.absolute_path) or start_line
+            problems.append(
+                f"{path}:{line}: block {block_no}, at {format_path(err.absolute_path)}: "
+                f"{friendly_message(err)}")
+    if expected == 'invalid' and len(pruned_errors) == 0:
+        problems.append(
+            f"{path}:{line}: block {block_no}: Should be an invalid block, but is instead valid"
+        )
 
 
 def refine(err):
@@ -205,12 +253,12 @@ def closest(name: str, candidates) -> str:
 # --------------------------------------------------------------------------
 def self_test(validator) -> int:
     ok = True
-    valid_dirs = [ROOT / "examples" / "valid", ROOT / "examples" / "forms"]
+    valid_dirs = [ROOT / "examples" / "valid", ROOT / "examples" / "forms", ROOT / "tests" / "corpus" / "examples"]
     invalid_dir = ROOT / "examples" / "invalid"
 
     valid_files = [p for d in valid_dirs for p in sorted(d.glob("*.yml")) if d.exists()]
     for path in valid_files:
-        problems = validate_file(path, validator)
+        problems = validate_file(path, validator, expected = "valid")
         status = "PASS" if not problems else "FAIL"
         print(f"[{status}] {path.relative_to(ROOT)} (expected valid)")
         for p in problems:
@@ -218,15 +266,13 @@ def self_test(validator) -> int:
             ok = False
 
     for path in sorted(invalid_dir.glob("*.yml")):
-        problems = validate_file(path, validator)
-        status = "PASS" if problems else "FAIL"
+        problems = validate_file(path, validator, expected = "invalid")
+        status = "PASS" if not problems else "FAIL"
         print(f"[{status}] {path.relative_to(ROOT)} (expected invalid, "
-              f"{len(problems)} error(s) reported)")
-        if not problems:
+              f"{len(problems)} valid block(s) reported)")
+        for p in problems:
+            print(f"    {p}")
             ok = False
-        else:
-            for p in problems:
-                print(f"    {p}")
 
     print("\nself-test:", "OK" if ok else "FAILED")
     return 0 if ok else 1
